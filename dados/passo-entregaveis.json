@@ -9,7 +9,7 @@
     },
     "ferram": {
       "label": "Extensão EB · 1.000+ componentes",
-      "url": "https://app.easybuilder.com.br/index-v2",
+      "url": "https://app2.easybuilder.com.br/componentes",
       "plat": "EB",
       "dentro": [],
       "ativo": true
@@ -18,7 +18,14 @@
   "copy": {
     "ia": {
       "label": "Easy Copy",
-      "url": "https://app.easybuilder.com.br/ferramentas",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Copy na prática (a partir de 1:57)",
+      "url": "https://youtu.be/mTVBu9m2pP8?t=117",
       "plat": null,
       "dentro": [],
       "ativo": true
@@ -27,16 +34,35 @@
   "estrategia-da-pagina": {
     "ia": {
       "label": "Estrutura de Sites",
-      "url": "https://app.easybuilder.com.br/ferramentas",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
       "plat": null,
       "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Estrutura de página · comece por aqui",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/k45Q11Vq4l?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [
+        {
+          "label": "Estrutura da página e a IA usada",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/EOg200pV76?source=CLASS_MODULES_LIST"
+        }
+      ],
       "ativo": true
     }
   },
   "imagem-e-direcao-visual": {
     "ia": {
       "label": "IA 10 Easy Image",
-      "url": "https://app.easybuilder.com.br/ferramentas",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Imagem e direção visual",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/97BgPPmxOp?source=CLASS_MODULES_LIST",
       "plat": null,
       "dentro": [],
       "ativo": true
@@ -45,7 +71,7 @@
   "otimizacao": {
     "ferram": {
       "label": "Backup otimizado",
-      "url": "https://app.easybuilder.com.br/",
+      "url": "https://docs.easybuilder.com.br/doc/backup-configurado",
       "plat": "EB",
       "dentro": [],
       "ativo": true
@@ -53,6 +79,13 @@
     "aula": {
       "label": "Easy Optimize",
       "url": "https://aulas.easybuilder.com.br/easybuilder/aula/01-nocoes-gerais-alinhamento-essencial?trail=easy-optimize",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "ia": {
+      "label": "IA 11 Easy Coder",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
       "plat": null,
       "dentro": [],
       "ativo": true
@@ -77,7 +110,14 @@
   "posicionamento": {
     "ia": {
       "label": "IA 02 ICP e Posicionamento",
-      "url": "https://app.easybuilder.com.br/ferramentas",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Anti Prospecção",
+      "url": "https://aulas.easybuilder.com.br/easybuilder/aula/01-01-o-conteudo-serve-para-voce?trail=imersao-anti-prospeccao",
       "plat": null,
       "dentro": [],
       "ativo": true
@@ -90,6 +130,20 @@
       "plat": "EB",
       "dentro": [],
       "ativo": true
+    },
+    "aula": {
+      "label": "Portfólio que vende",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/EOg2008V76?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "ia": {
+      "label": "IAs de apoio",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
     }
   },
   "instagram": {
@@ -97,7 +151,12 @@
       "label": "Reels N3 + SEO",
       "url": "https://aulas.easybuilder.com.br/easybuilder/aula/19-o-que-postar-no-instagram",
       "plat": null,
-      "dentro": [],
+      "dentro": [
+        {
+          "label": "Instagram · aula de apoio",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/k45Q1XzQ4l?source=CLASS_MODULES_LIST"
+        }
+      ],
       "ativo": true
     },
     "ferram": {
@@ -109,7 +168,7 @@
     },
     "ia": {
       "label": "IA 07 Copy Carrossel",
-      "url": "https://app.easybuilder.com.br/ferramentas",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
       "plat": null,
       "dentro": [],
       "ativo": true
@@ -120,17 +179,34 @@
       "label": "Easy Sales",
       "url": "https://aulas.easybuilder.com.br/easybuilder/aula/01-um-guia-para-voce-assistir-e-aproveitar-o-conteudo-nao-pule?trail=easy-sales",
       "plat": null,
-      "dentro": [],
+      "dentro": [
+        {
+          "label": "Atendimento · aula de apoio (1)",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/k7Q1vR5l7y?source=CLASS_MODULES_LIST"
+        },
+        {
+          "label": "Atendimento · aula de apoio (2)",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/6128811/content/o4EgKENq7z?source=CLASS_MODULES_LIST"
+        },
+        {
+          "label": "Atendimento · aula de apoio (3)",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/6128811/content/o4EgKENj7z?source=CLASS_MODULES_LIST"
+        },
+        {
+          "label": "Atendimento · aula de apoio (4)",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/6128811/content/meL9Wjbg7n?source=CLASS_MODULES_LIST"
+        }
+      ],
       "ativo": true
     },
     "ia": {
       "label": "IA 03 Atendimento e Negociação",
-      "url": "https://app.easybuilder.com.br/ferramentas",
+      "url": "https://app2.easybuilder.com.br/ferramentas",
       "plat": null,
       "dentro": [
         {
           "label": "IA 04 Webson Vendedor",
-          "url": "https://app.easybuilder.com.br/ferramentas"
+          "url": "https://app2.easybuilder.com.br/ferramentas"
         }
       ],
       "ativo": true
@@ -158,6 +234,18 @@
       "url": "https://docs.google.com/spreadsheets/d/1Stax8_nd6Vjdcx-hWAS5onw8m4EVwTpDSQiRH8xJ1YE/edit",
       "plat": "EB",
       "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Precificação pelo valor",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/V4V1LLwrO2?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [
+        {
+          "label": "Precificação · aula de apoio (2)",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/k45QY3jj4l?source=CLASS_MODULES_LIST"
+        }
+      ],
       "ativo": true
     }
   },
@@ -218,6 +306,13 @@
       "plat": "EB",
       "dentro": [],
       "ativo": true
+    },
+    "aula": {
+      "label": "Gestão e prazo",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/m7YPwwaNe6?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
     }
   },
   "conciliar-as-demandas": {
@@ -227,6 +322,18 @@
       "plat": "EB",
       "dentro": [],
       "ativo": true
+    },
+    "aula": {
+      "label": "Gestão e prazo",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/m7YPwwaNe6?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [
+        {
+          "label": "Conciliar as demandas",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/E4z8Gnow7l?source=CLASS_MODULES_LIST"
+        }
+      ],
+      "ativo": true
     }
   },
   "controlar-os-processos": {
@@ -234,6 +341,13 @@
       "label": "Checklists da esteira",
       "url": "https://app.clickup.com/template/project/t-90136019993/e5bcc63b384cb81f16",
       "plat": "EB",
+      "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Gestão e prazo",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/m7YPwwaNe6?source=CLASS_MODULES_LIST",
+      "plat": null,
       "dentro": [],
       "ativo": true
     }
@@ -245,6 +359,13 @@
       "plat": "EB",
       "dentro": [],
       "ativo": true
+    },
+    "aula": {
+      "label": "Escopo e contrato",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/k45Q11Vq4l?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
     }
   },
   "controle-financeiro": {
@@ -254,6 +375,18 @@
       "plat": "EB",
       "dentro": [],
       "ativo": true
+    },
+    "aula": {
+      "label": "Controle financeiro",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/V4V1LLwrO2?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [
+        {
+          "label": "Financeiro · aula de apoio (2)",
+          "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/m7Y8w8nKe6?source=CLASS_MODULES_LIST"
+        }
+      ],
+      "ativo": true
     }
   },
   "projetar-crescimento": {
@@ -261,6 +394,13 @@
       "label": "Planilha Financeira",
       "url": "https://docs.google.com/spreadsheets/d/1Stax8_nd6Vjdcx-hWAS5onw8m4EVwTpDSQiRH8xJ1YE/edit?usp=sharing",
       "plat": "EB",
+      "dentro": [],
+      "ativo": true
+    },
+    "aula": {
+      "label": "Projetar crescimento",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/V4V1LLwrO2?source=CLASS_MODULES_LIST",
+      "plat": null,
       "dentro": [],
       "ativo": true
     }
@@ -283,10 +423,6 @@
         {
           "label": "Discord",
           "url": "https://discord.com/invite/n8YZzB695H"
-        },
-        {
-          "label": "Nichos",
-          "url": "https://aulas.easybuilder.com.br/easybuilder/aula/016-prospeccao-com-ia-para-comecar-hoje"
         },
         {
           "label": "Behance",
@@ -341,13 +477,17 @@
   },
   "pedir-ajuda-quando-trava": {
     "ferram": {
-      "label": "Comunidade",
-      "url": "https://easybuilder.club/",
-      "plat": "",
+      "label": "Comunidade no WhatsApp",
+      "url": "https://chat.whatsapp.com/Cenxp1NY7akBnEKXvblwEx",
+      "plat": null,
       "dentro": [
         {
+          "label": "Comunidade no Discord",
+          "url": "https://discord.gg/8T7H5AFPG9"
+        },
+        {
           "label": "Suporte na ferramenta",
-          "url": "https://api.whatsapp.com/send/?phone=554598216210&text=Fala+Mika%21+T%C3%B4+com+um+problema+aqui%2C+pode+me+ajudar%3F&type=phone_number&app_absent=0"
+          "url": "https://api.whatsapp.com/send/?phone=554599388913"
         }
       ],
       "ativo": true
@@ -357,6 +497,47 @@
     "aula": {
       "label": "Anti Prospecção",
       "url": "https://aulas.easybuilder.com.br/easybuilder/aula/01-01-o-conteudo-serve-para-voce?trail=imersao-anti-prospeccao",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    }
+  },
+  "codigo-e-efeitos": {
+    "aula": {
+      "label": "Código e efeitos",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/z7rBqqrq7j?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "ferram": {
+      "label": "Componentes EB",
+      "url": "https://app2.easybuilder.com.br/componentes",
+      "plat": "EB",
+      "dentro": [],
+      "ativo": true
+    }
+  },
+  "responsividade": {
+    "aula": {
+      "label": "Responsividade na prática",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/a4RYowqDOn?source=CLASS_MODULES_LIST",
+      "plat": null,
+      "dentro": [],
+      "ativo": true
+    },
+    "ferram": {
+      "label": "Automática nos componentes",
+      "url": "https://app2.easybuilder.com.br/secoes",
+      "plat": "EB",
+      "dentro": [],
+      "ativo": true
+    }
+  },
+  "plano-de-negocio": {
+    "aula": {
+      "label": "Plano de negócios · assista o módulo inteiro",
+      "url": "https://hotmart.com/pt-BR/club/easybuilder/products/6128811/content/BeZNzQn8ew?source=CLASS_MODULES_LIST",
       "plat": null,
       "dentro": [],
       "ativo": true

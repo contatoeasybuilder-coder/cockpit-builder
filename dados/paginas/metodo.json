@@ -28,8 +28,8 @@
       "id": "nLegend",
       "paginaId": "metodo",
       "tipo": "texto",
-      "x": 1908,
-      "y": 1790,
+      "x": 1740,
+      "y": 1760,
       "w": 1000,
       "h": 124,
       "z": null,
@@ -124,8 +124,8 @@
       "id": "n-zona-2",
       "paginaId": "metodo",
       "tipo": "texto",
-      "x": -2940,
-      "y": -120,
+      "x": -2951,
+      "y": -124,
       "w": 2340,
       "h": 2113,
       "z": 0,
@@ -220,10 +220,10 @@
       "id": "n-titulo",
       "paginaId": "metodo",
       "tipo": "texto",
-      "x": 1620,
-      "y": -400,
-      "w": 124,
-      "h": 242,
+      "x": 1096,
+      "y": -447,
+      "w": 277,
+      "h": 72,
       "z": 11,
       "txt": null,
       "legenda": null,
@@ -238,12 +238,13 @@
       "fw": null,
       "ta": null,
       "raio": null,
-      "opacidade": null
+      "opacidade": null,
+      "escala": 3
     },
     {
       "id": "n-behance",
       "paginaId": "metodo",
-      "tipo": "shot",
+      "tipo": "texto",
       "x": 1941,
       "y": -551,
       "w": 380,
@@ -435,7 +436,7 @@
     {
       "id": "n-instagram-posicionado",
       "paginaId": "metodo",
-      "tipo": "shot",
+      "tipo": "texto",
       "x": 2390,
       "y": 240,
       "w": 300,
@@ -532,12 +533,12 @@
       "id": "n-titulo-2",
       "paginaId": "metodo",
       "tipo": "texto",
-      "x": -2900,
-      "y": -300,
-      "w": 324,
-      "h": 86,
+      "x": -2361,
+      "y": -381,
+      "w": 387,
+      "h": 60,
       "z": 25,
-      "txt": null,
+      "txt": "",
       "legenda": null,
       "html": "<div class=\"ftitle\"><small>ESQUETES · CONCEITOS</small>Rabiscos que explicam</div>",
       "url": null,
@@ -550,14 +551,15 @@
       "fw": null,
       "ta": null,
       "raio": null,
-      "opacidade": null
+      "opacidade": null,
+      "escala": 3
     },
     {
       "id": "n-balde-furado-torneira",
       "paginaId": "metodo",
       "tipo": "anim",
-      "x": -1700,
-      "y": 0,
+      "x": -1711,
+      "y": -4,
       "w": 400,
       "h": 734,
       "z": 27,
@@ -580,8 +582,8 @@
       "id": "n-os-dois-balcoes-meio-fim",
       "paginaId": "metodo",
       "tipo": "anim",
-      "x": -2250,
-      "y": 0,
+      "x": -2261,
+      "y": -4,
       "w": 460,
       "h": 667,
       "z": 28,
@@ -700,8 +702,8 @@
       "id": "n-servico-solucao",
       "paginaId": "metodo",
       "tipo": "anim",
-      "x": -2900,
-      "y": 0,
+      "x": -2911,
+      "y": -4,
       "w": 560,
       "h": 655,
       "z": 33,
@@ -748,10 +750,10 @@
       "id": "p2-title",
       "paginaId": "metodo",
       "tipo": "texto",
-      "x": 1620,
-      "y": 2140,
-      "w": 128,
-      "h": 242,
+      "x": 1404,
+      "y": 2263,
+      "w": 146,
+      "h": 877,
       "z": 35,
       "txt": null,
       "legenda": null,
@@ -762,16 +764,17 @@
       "cor": null,
       "corTxt": null,
       "contorno": null,
-      "fs": null,
+      "fs": 300,
       "fw": null,
       "ta": null,
       "raio": null,
-      "opacidade": null
+      "opacidade": null,
+      "escala": 3
     },
     {
       "id": "p2-behance",
       "paginaId": "metodo",
-      "tipo": "shot",
+      "tipo": "texto",
       "x": 2000,
       "y": 2320,
       "w": 290,
@@ -819,7 +822,7 @@
     {
       "id": "p2-whatsapp",
       "paginaId": "metodo",
-      "tipo": "shot",
+      "tipo": "texto",
       "x": 2335,
       "y": 3180,
       "w": 330,
@@ -1203,7 +1206,7 @@
     {
       "id": "p2-ig2",
       "paginaId": "metodo",
-      "tipo": "shot",
+      "tipo": "texto",
       "x": 2380,
       "y": 6640,
       "w": 300,
@@ -1871,6 +1874,96 @@
       {
         "id": "aba-pop422",
         "noId": "n-video-n3-alto-valor-e-baixo-alcance",
+        "nome": "Depoimentos",
+        "kind": "galeria",
+        "ordem": 1,
+        "itens": []
+      }
+    ],
+    "n-titulo-2": [
+      {
+        "id": "aba-l1lqxf",
+        "noId": "n-titulo-2",
+        "nome": "Ferramentas",
+        "kind": "lista",
+        "ordem": 0,
+        "itens": []
+      },
+      {
+        "id": "aba-7cpn96",
+        "noId": "n-titulo-2",
+        "nome": "Depoimentos",
+        "kind": "galeria",
+        "ordem": 1,
+        "itens": []
+      }
+    ],
+    "n-titulo": [
+      {
+        "id": "aba-0un9rn",
+        "noId": "n-titulo",
+        "nome": "Ferramentas",
+        "kind": "lista",
+        "ordem": 0,
+        "itens": []
+      },
+      {
+        "id": "aba-lhvf2q",
+        "noId": "n-titulo",
+        "nome": "Depoimentos",
+        "kind": "galeria",
+        "ordem": 1,
+        "itens": []
+      }
+    ],
+    "p2-title": [
+      {
+        "id": "aba-9e41lm",
+        "noId": "p2-title",
+        "nome": "Ferramentas",
+        "kind": "lista",
+        "ordem": 0,
+        "itens": []
+      },
+      {
+        "id": "aba-vz77zj",
+        "noId": "p2-title",
+        "nome": "Depoimentos",
+        "kind": "galeria",
+        "ordem": 1,
+        "itens": []
+      }
+    ],
+    "n-behance": [
+      {
+        "id": "aba-nk0u95",
+        "noId": "n-behance",
+        "nome": "Ferramentas",
+        "kind": "lista",
+        "ordem": 0,
+        "itens": []
+      },
+      {
+        "id": "aba-hlh8bs",
+        "noId": "n-behance",
+        "nome": "Depoimentos",
+        "kind": "galeria",
+        "ordem": 1,
+        "itens": []
+      }
+    ],
+    "nLegend": [
+      {
+        "id": "aba-7urwbq",
+        "noId": "nLegend",
+        "nome": "Ferramentas",
+        "kind": "lista",
+        "ordem": 0,
+        "itens": []
+      },
+      {
+        "id": "aba-awt5dx",
+        "noId": "nLegend",
         "nome": "Depoimentos",
         "kind": "galeria",
         "ordem": 1,

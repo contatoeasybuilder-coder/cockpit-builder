@@ -262,12 +262,21 @@ export default function BoardCanvas({
     () =>
       nos.map((n) => {
         const tamanho = tamanhos[n.id];
+        const escala = n.escala ?? 1;
+        const wBase = tamanho?.w ?? n.w ?? undefined;
+        const hBase = tamanho?.h ?? n.h ?? undefined;
         return {
           id: n.id,
           type: "board",
           position: { x: n.x, y: n.y },
-          width: tamanho?.w ?? n.w ?? undefined,
-          height: tamanho?.h ?? n.h ?? undefined,
+          // O React Flow (moldura de seleção, alças do NodeResizer, âncora das
+          // setas) sempre mede ESTE box — nunca o `no.w`/`no.h` puro quando há
+          // escala, senão a moldura fica presa no tamanho de antes de escalar
+          // e o conteúdo (que cresce por `transform` dentro de `NoDoBoard`)
+          // passa por cima dela. `NoDoBoard` desfaz essa multiplicação com o
+          // mesmo `escala` pra desenhar o conteúdo do tamanho certo por dentro.
+          width: wBase != null ? wBase * escala : undefined,
+          height: hBase != null ? hBase * escala : undefined,
           selected: false,
           selectable: !FUNDO.has(n.tipo),
           draggable: editando && !FUNDO.has(n.tipo),
@@ -358,9 +367,21 @@ export default function BoardCanvas({
       onNodesChange(mudancas);
       for (const mudanca of mudancas) {
         if (mudanca.type !== "dimensions" || !mudanca.dimensions) continue;
-        const largura = mudanca.dimensions.width;
-        const altura = mudanca.dimensions.height;
-        if (largura == null || altura == null) continue;
+        /* O React Flow mede o box RENDERIZADO — que `nodesBase` já multiplicou
+           por `escala`. Guardar essa medida crua de volta em `tamanhos`/
+           `dimensoes` (que `nodesBase` lê como `no.w`/`no.h` PUROS pra
+           multiplicar de novo) monta um laço: a cada volta o número sai
+           maior por um fator de `escala`, e o guarda-comparação acima nunca
+           pega porque o valor NUNCA se repete — ele composta. Foi assim que
+           um título virou 33.554.428px sozinho, sem ninguém arrastar nada.
+           Desfazer a multiplicação aqui, antes de guardar, é o que fecha o
+           laço pra nós com escala — os outros (escala 1) não mudam. */
+        const brutoW = mudanca.dimensions.width;
+        const brutoH = mudanca.dimensions.height;
+        if (brutoW == null || brutoH == null) continue;
+        const escala = nos.find((n) => n.id === mudanca.id)?.escala ?? 1;
+        const largura = brutoW / escala;
+        const altura = brutoH / escala;
         if (mudanca.resizing) {
           setDimensoes((atuais) => {
             const antes = atuais[mudanca.id];
@@ -376,7 +397,7 @@ export default function BoardCanvas({
         });
       }
     },
-    [onNodesChange],
+    [onNodesChange, nos],
   );
 
   const edges = useMemo<Edge[]>(

@@ -1297,17 +1297,6 @@
       "tracejada": false,
       "falha": false,
       "rotulo": null
-    },
-    {
-      "id": "aresta-ceqtea",
-      "paginaId": "onboarding",
-      "de": "ob-onboarding",
-      "para": "ob-contrato",
-      "ladoDe": "t",
-      "ladoPara": "t",
-      "tracejada": false,
-      "falha": false,
-      "rotulo": null
     }
   ],
   "gavetas": {
@@ -1470,7 +1459,19 @@
         "nome": "Ferramentas",
         "kind": "lista",
         "ordem": 0,
-        "itens": []
+        "itens": [
+          {
+            "id": "item-0p3y8u",
+            "abaId": "aba-6nzmsd",
+            "tipo": "link",
+            "nome": null,
+            "url": null,
+            "src": null,
+            "oitenta": false,
+            "pre": false,
+            "ordem": 0
+          }
+        ]
       },
       {
         "id": "aba-3v0hvu",

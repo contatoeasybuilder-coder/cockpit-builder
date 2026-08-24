@@ -8,60 +8,60 @@
     "paginas": [
       {
         "id": "metodo",
-        "nome": "O Método 10k",
+        "nome": "Visão Geral do Método 10K",
         "pastaId": "obra-10k",
-        "ordem": 0,
+        "ordem": 2,
         "resumo": "Por quê e quanto: o funil antiprospecção e a conta do 10k.",
         "vistas": [
           {
-            "id": "34",
-            "label": "Tudo",
-            "x": 470.8240949009689,
-            "y": 211.248033787437,
-            "zoom": 0.07941198652389816
-          },
-          {
             "id": "32",
-            "label": "Atração",
-            "x": -18.90011272124252,
-            "y": 186.0943965075133,
-            "zoom": 0.30997180362959836
+            "label": "1. Atração",
+            "x": -84.36192497572222,
+            "y": 251.7777907027812,
+            "zoom": 0.43836632638235123
           },
           {
             "id": "33",
-            "label": "Conversa",
+            "label": "2. Conversa",
             "x": 389.94725882962604,
             "y": -376.0341705264435,
             "zoom": 0.17411011265922494
           },
           {
             "id": "36",
-            "label": "pilares",
+            "label": "3. pilares",
             "x": -1733.531459949722,
             "y": 340.2786802160275,
             "zoom": 0.45947934199881457
           },
           {
             "id": "35",
-            "label": "esquetes",
+            "label": "4. esquetes",
             "x": 1444.5207800220178,
             "y": 110.48370903501467,
             "zoom": 0.34822022531845004
           },
           {
             "id": "37",
-            "label": "Motor",
+            "label": "5. Motor",
             "x": -3909.2343428098666,
             "y": -1183.4689553455935,
             "zoom": 0.8000000000000014
+          },
+          {
+            "id": "34",
+            "label": "6. Tudo",
+            "x": 470.8240949009689,
+            "y": 211.248033787437,
+            "zoom": 0.07941198652389816
           }
         ]
       },
       {
         "id": "obra",
-        "nome": "A Obra",
+        "nome": "Visão Pilares da Obra",
         "pastaId": "obra-10k",
-        "ordem": 1,
+        "ordem": 0,
         "resumo": "O que construir: 4 pilares empilhados, 36 passos.",
         "vistas": []
       },
@@ -69,7 +69,7 @@
         "id": "motor",
         "nome": "O Motor de Tijolos",
         "pastaId": "obra-10k",
-        "ordem": 2,
+        "ordem": 1,
         "resumo": "A roda do funil anti-prospecção: o arsenal completo, por setor e por pilar.",
         "vistas": [
           {
@@ -153,7 +153,7 @@
       },
       {
         "id": "pag-dhk98k",
-        "nome": "pós venda e retro-alimentação do final",
+        "nome": "Pós-venda e retro-alimentação do funil",
         "pastaId": "setup-6d",
         "ordem": 4,
         "vistas": []

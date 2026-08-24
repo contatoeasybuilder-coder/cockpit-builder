@@ -490,6 +490,24 @@ function Propriedades({
         />
       </Linha>
 
+      {/* Pra texto migrado do board legado (`html`, ex.: `.ftitle`), "Fonte"
+          abaixo não faz nada — o título já declara o próprio tamanho em px
+          dentro do HTML, e isso sempre vence herança do wrapper. "Escala"
+          redesenha por cima do que já está ali, então funciona nesses nós
+          também. Ver `escala` em model.ts. */}
+      <Linha rotulo="Escala">
+        <Numero
+          valor={no.escala === null ? null : Math.round(no.escala * 100)}
+          padrao={100}
+          passo={10}
+          minimo={25}
+          maximo={400}
+          sufixo="%"
+          onMudar={(v) => gravar({ escala: v === null ? null : v / 100 })}
+          desabilitado={salvando}
+        />
+      </Linha>
+
       <Linha rotulo="Fonte">
         <Numero
           valor={no.fs}

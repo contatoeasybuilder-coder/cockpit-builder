@@ -86,7 +86,14 @@ function NoDoBoardBase({ data, selected }: NodeProps) {
         lineStyle={{ borderWidth: 2 }}
         handleClassName="!h-3 !w-3 !rounded-[4px] !border-2 !border-fundo !bg-azul shadow-[0_0_0_1px_rgba(78,125,246,.7)]"
         handleStyle={{ width: 12, height: 12 }}
-        onResizeEnd={(_, p) => aoRedimensionar?.(no.id, p.width, p.height, p.x, p.y)}
+        onResizeEnd={(_, p) => {
+          // O `p.width`/`p.height` que a alça devolve são do box que o
+          // BoardCanvas já multiplicou por `escala` (ver `nodesBase`) — sem
+          // desfazer aqui, cada arrasto multiplicaria de novo, e o nó
+          // cresceria em espiral a cada solta de alça.
+          const escala = no.escala ?? 1;
+          aoRedimensionar?.(no.id, p.width / escala, p.height / escala, p.x, p.y);
+        }}
       />
 
       {/* Uma âncora por lado — não duas. Chegou a ter uma `target` e uma
@@ -139,6 +146,30 @@ function Corpo({
 }) {
   const anel = selecionado ? "outline outline-2 outline-azul" : "";
   const guardaRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * `escala` (model.ts) NUNCA vai no mesmo elemento que `anel`. `outline` é
+   * desenhado no próprio elemento — se o `transform` está ali junto, o
+   * outline cresce com o conteúdo, e o resultado são DUAS molduras azuis
+   * quando o nó está selecionado: o `NodeResizer` do React Flow, que mede o
+   * `w`/`h` verdadeiro do nó, e este `outline`, inflado pela escala e
+   * ancorado no canto errado. Por isso o transform sempre entra num filho —
+   * nunca no elemento que carrega `anel`.
+   *
+   * O box que o React Flow desenha (moldura, alças) já vem multiplicado por
+   * `escala` — `nodesBase` em BoardCanvas.tsx faz essa conta. Se este filho
+   * também herdasse `h-full w-full` (100% de um pai já maior), a escala
+   * aplicaria duas vezes: uma no tamanho herdado, outra no `transform`. Por
+   * isso os ramos que usam `html`/`txt` fixam a largura/altura NO TAMANHO
+   * VERDADEIRO (`no.w`/`no.h`) antes de escalar — o `transform` cresce esse
+   * tamanho pro mesmo valor que a moldura já está mostrando, não o dobro.
+   */
+  const estiloEscala: React.CSSProperties = no.escala
+    ? { transform: `scale(${no.escala})`, transformOrigin: "top left" }
+    : {};
+  const estiloEscalaTexto: React.CSSProperties = no.escala
+    ? { ...estiloEscala, width: no.w ?? undefined, height: no.h ?? undefined }
+    : {};
 
   /**
    * Som do vídeo — estado do React, não só um `.muted = false` na hora do
@@ -210,7 +241,11 @@ function Corpo({
         style={estilo}
         title={temConteudo ? undefined : "nada mapeado nesta etapa ainda"}
       >
-        {conteudo}
+        {/* `.fx` centraliza por grid — a escala cresce do centro daqui, não
+            do canto, senão o rótulo passeia pra fora da forma. */}
+        <div style={no.escala ? { ...estiloEscala, transformOrigin: "center" } : undefined}>
+          {conteudo}
+        </div>
       </div>
     );
   }
@@ -334,13 +369,15 @@ function Corpo({
   // migrado que carrega `html` em vez de `txt` (as placas dos 4 pilares, os
   // depoimentos, os prints com moldura) rendia um `<div>` vazio — clicável,
   // selecionável, sem nada dentro.
+  //
+  // `dangerouslySetInnerHTML` não convive com filho JSX no mesmo elemento —
+  // é por isso que `escala` mora num `<div>` à parte, e não junto do `anel`
+  // aqui fora (ver o comentário de `estiloEscala` lá em cima).
   if (no.html) {
     return (
-      <div
-        className={clsx("h-full w-full", anel)}
-        style={estiloTexto}
-        dangerouslySetInnerHTML={{ __html: no.html }}
-      />
+      <div className={clsx("h-full w-full", anel)} style={estiloTexto}>
+        <div style={estiloEscalaTexto} dangerouslySetInnerHTML={{ __html: no.html }} />
+      </div>
     );
   }
 
@@ -348,8 +385,10 @@ function Corpo({
   // HTML confiável. JSX escapa por padrão; nada de dangerouslySetInnerHTML
   // pra este campo.
   return (
-    <div className={clsx("h-full w-full whitespace-pre-line", anel)} style={estiloTexto}>
-      {no.txt}
+    <div className={clsx("h-full w-full", anel)} style={estiloTexto}>
+      <div className="whitespace-pre-line" style={estiloEscalaTexto}>
+        {no.txt}
+      </div>
     </div>
   );
 }

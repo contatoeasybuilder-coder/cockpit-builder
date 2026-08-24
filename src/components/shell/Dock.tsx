@@ -349,7 +349,7 @@ export default function Dock({
         <span className="hidden whitespace-nowrap px-2 text-[11px] text-texto-3 xl:block">
           {editando
             ? "arraste os itens · ⋮ pra sair"
-            : "2× clique: zoom no item · Esc: volta"}
+            : "2× clique ou Ctrl+scroll: zoom · Esc: volta"}
         </span>
       </div>
     </>

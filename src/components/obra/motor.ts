@@ -467,6 +467,15 @@ export function criarObra(svg: SVGSVGElement, passos: Passo[], cb: Callbacks) {
     const LX = iso(0, c.Dp, 0)[0] - 76;
     const Y0 = iso(0, c.Dp, c.LOB + c.FH * 0.5)[1];
 
+    /* ONDE A OBRA ESTÁ — o andar logo acima do último erguido.
+       `topo(n) + 1` e não "primeiro sem marca": num pilar com andar PULADO o
+       primeiro sem marca está lá embaixo, riscado, fora da torre (slot -1) —
+       apontar o farol pra ele mandaria o aluno construir num andar que a
+       própria obra já deu por vencido. Pilar zerado dá `topo = -1`, logo o
+       farol nasce no 01: é a resposta de "por onde começo" sem escrever isso
+       em lugar nenhum. Pilar completo passa do fim da lista e não acende. */
+    const iProx = topo(n) + 1;
+
     lst.forEach((Q, i) => {
       const st = est(n, i);
       const skip = st === "skip", ativo = st === "now", pronto = st === "done";
@@ -495,6 +504,24 @@ export function criarObra(svg: SVGSVGElement, passos: Passo[], cb: Callbacks) {
         style: "font:700 10px ui-monospace,monospace",
       });
       tn.textContent = pronto ? "\u2713" : skip ? "\u2013" : String(Q.ordem).padStart(2, "0");
+
+      /* O FAROL. Fica FORA do c\u00edrculo, \u00e0 direita, e n\u00e3o \u00e9 um anel em volta
+         dele: na maior parte do tempo este andar \u00e9 tamb\u00e9m o selecionado (quem
+         entra no pr\u00e9dio sem escolher andar cai justo aqui), e a\u00ed o c\u00edrculo j\u00e1
+         est\u00e1 aceso na cor do pilar com glow \u2014 um anel morreria dentro desse
+         brilho. Ponto separado continua leg\u00edvel nos dois estados.
+         NA COR DO PILAR, e n\u00e3o no \u00e2mbar do guindaste: cor nova \u00e9 mais uma
+         coisa pra decifrar na tela, e aqui ela n\u00e3o precisa dizer nada que o
+         pulso n\u00e3o diga melhor. Quem chama \u00e9 o piscar \u2014 cor \u00e9 a filia\u00e7\u00e3o, n\u00e3o
+         o alarme. `claro()` porque a cor cheia sobre este fundo fica opaca e
+         o ponto some; o mesmo tom que a seta do andar ativo j\u00e1 usa.
+         `gS` pelo mesmo motivo: \u00e9 o brilho dos outros destaques do pilar. */
+      if (i === iProx) {
+        add(g, "circle", {
+          cx: LX + 20, cy: y, r: 3.2,
+          fill: claro(c.cor, 0.5), class: "farol", filter: "url(#gS)",
+        });
+      }
 
       /* O NOME DO ANDAR NÃO EXISTE EM PILHA — e não é economia de pixel, é
          legibilidade. Medido no wireframe: com a torre enquadrada em 375px,
@@ -870,7 +897,17 @@ export function criarObra(svg: SVGSVGElement, passos: Passo[], cb: Callbacks) {
        O glow volta assim que a câmera para. */
     st.textContent =
       "svg[data-obra].voando *{filter:none!important}" +
-      "@media (prefers-reduced-motion:reduce){svg[data-obra],svg[data-obra] *{transition:none!important}}";
+      /* O FAROL respira, e desde que ele perdeu o âmbar (20/08/2026) é SÓ o
+         que ele tem: na cor do pilar, o ponto não se distingue do resto pela
+         cor, então quem faz o olho achar é o movimento. Por isso o vale desce
+         a 15% em vez dos 30% de antes — some quase por completo e volta.
+         Pisca-pisca duro (0↔1) continua fora: vira alarme e disputa a leitura
+         com o andar selecionado, que é quem manda na tela. Anima `opacity` e
+         não `r`: `r` como propriedade CSS é SVG2, e o glow já cai durante o
+         voo pela regra acima — opacidade sobrevive aos dois. */
+      "@keyframes obraFarol{0%,100%{opacity:.15}50%{opacity:1}}" +
+      "svg[data-obra] .farol{animation:obraFarol 2.4s ease-in-out infinite}" +
+      "@media (prefers-reduced-motion:reduce){svg[data-obra],svg[data-obra] *{transition:none!important;animation:none!important}}";
     document.head.appendChild(st);
   }
   function montaMundo() {
