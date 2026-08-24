@@ -1,0 +1,528 @@
+[
+  {
+    "key": "atracao",
+    "name": "Atração",
+    "varc": "--c-atracao",
+    "role": "Leads chegam sem prospecção ativa — posicionamento, portfólio e conteúdo fazem o trabalho por você.",
+    "bricks": [
+      {
+        "id": "tj-53hsab",
+        "n": "02 · ICP e Posicionamento",
+        "t": "ia",
+        "p": 2,
+        "ref": "posicionamento:ia"
+      },
+      {
+        "id": "tj-kfpm8v",
+        "n": "08 · Copy Builder — Ads",
+        "t": "ia",
+        "p": 2,
+        "ref": "trafego-pago-nitro:ia"
+      },
+      {
+        "id": "tj-gyet7s",
+        "n": "07 · Copy Builder — Carrossel",
+        "t": "ia",
+        "p": 2,
+        "ref": "instagram:ia"
+      },
+      {
+        "id": "tj-nv755x",
+        "n": "10 · Easy Image",
+        "t": "ia",
+        "p": 1,
+        "ref": "imagem-e-direcao-visual:ia"
+      },
+      {
+        "id": "tj-jzyb90",
+        "n": "Template de Portfólio (Behance)",
+        "t": "setup",
+        "p": 2,
+        "ref": "portfolio:ferram"
+      },
+      {
+        "id": "tj-fnyrmd",
+        "n": "Template de Carrossel (Instagram)",
+        "t": "setup",
+        "p": 2,
+        "ref": "instagram:ferram"
+      },
+      {
+        "id": "tj-239dli",
+        "n": "Comunidade Behance",
+        "t": "comunidade",
+        "p": 4,
+        "ref": "estar-no-ambiente-certo:ferram"
+      },
+      {
+        "id": "tj-jebaq5",
+        "n": "Anti Prospecção",
+        "t": "curso",
+        "p": 2,
+        "ref": "posicionamento:aula"
+      },
+      {
+        "id": "tj-iksbdx",
+        "n": "Easy Sales",
+        "t": "curso",
+        "p": 2,
+        "ref": "atendimento:aula"
+      },
+      {
+        "id": "tj-3xewix",
+        "n": "Indicação de clientes grandes",
+        "t": "comunidade",
+        "p": 4
+      },
+      {
+        "id": "tj-sixik6",
+        "n": "Arena Builder (marketplace)",
+        "t": "comunidade",
+        "p": 4,
+        "ref": "networking-e-oportunidades:ferram"
+      },
+      {
+        "id": "tj-yfxg2h",
+        "n": "Rede de contratação interna",
+        "t": "comunidade",
+        "p": 0
+      },
+      {
+        "id": "tj-d0mf9y",
+        "n": "Tools Builder (isca / front-end)",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/ferramentas"
+      }
+    ]
+  },
+  {
+    "key": "venda",
+    "name": "Venda",
+    "varc": "--c-venda",
+    "role": "Qualquer pessoa vende como o Lorenzi. A IA investiga o lead e conduz a conversa até o sim.",
+    "bricks": [
+      {
+        "id": "tj-s3oswg",
+        "n": "01 · Análise Estratégica",
+        "t": "ia",
+        "p": 2,
+        "ref": "plano-de-negocio:ia"
+      },
+      {
+        "id": "tj-6c692j",
+        "n": "03 · Atendimento e Negociação",
+        "t": "ia",
+        "p": 2,
+        "ref": "atendimento:ia"
+      },
+      {
+        "id": "tj-1hfheh",
+        "n": "02 · ICP e Posicionamento",
+        "t": "ia",
+        "p": 2,
+        "ref": "posicionamento:ia"
+      },
+      {
+        "id": "tj-xsla76",
+        "n": "Proposta comercial",
+        "t": "setup",
+        "p": 2,
+        "ref": "proposta-profissional:ferram"
+      },
+      {
+        "id": "tj-xs04ob",
+        "n": "Contrato profissional",
+        "t": "setup",
+        "p": 3,
+        "ref": "proteger-escopo-e-contrato:ferram"
+      },
+      {
+        "id": "tj-q8b89u",
+        "n": "Easy Sales",
+        "t": "curso",
+        "p": 2,
+        "ref": "atendimento:aula"
+      },
+      {
+        "id": "tj-n58n15",
+        "n": "04 · Webson Vendedor",
+        "t": "ia",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/ferramentas"
+      }
+    ]
+  },
+  {
+    "key": "gestao",
+    "name": "Gestão",
+    "varc": "--c-gestao",
+    "role": "A entrada e a organização do projeto, processualizadas. Briefing, contrato, pastas, financeiro — nada se perde.",
+    "bricks": [
+      {
+        "id": "tj-n64pnq",
+        "n": "Formulários de briefing",
+        "t": "setup",
+        "p": 3,
+        "ref": "onboarding-do-cliente:ferram"
+      },
+      {
+        "id": "tj-ksb4nz",
+        "n": "Gestão ClickUp (Setup Builder)",
+        "t": "setup",
+        "p": 3,
+        "ref": "entregar-no-prazo:ferram"
+      },
+      {
+        "id": "tj-6e0nrs",
+        "n": "Pasta modelo (Google Drive)",
+        "t": "setup",
+        "p": 3,
+        "ref": "conciliar-as-demandas:ferram"
+      },
+      {
+        "id": "tj-yylftp",
+        "n": "Planilha financeira",
+        "t": "setup",
+        "p": 3,
+        "ref": "controle-financeiro:ferram"
+      },
+      {
+        "id": "tj-wtshpm",
+        "n": "Contrato profissional",
+        "t": "setup",
+        "p": 3,
+        "ref": "proteger-escopo-e-contrato:ferram"
+      },
+      {
+        "id": "tj-rrbz4a",
+        "n": "Proposta comercial",
+        "t": "setup",
+        "p": 2,
+        "ref": "proposta-profissional:ferram"
+      },
+      {
+        "id": "tj-yg1ab4",
+        "n": "Meus Recursos",
+        "t": "tool",
+        "p": 0,
+        "url": "https://app2.easybuilder.com.br/meus-recursos"
+      },
+      {
+        "id": "tj-0b5tjc",
+        "n": "Formulário de coleta de dados",
+        "t": "setup",
+        "p": 0,
+        "loop": false,
+        "url": "https://forms.clickup.com/9007068676/f/8cdtxg4-4633/XQXBKR08XN0T32ULJK"
+      },
+      {
+        "id": "tj-mi07in",
+        "n": "Compartilhamento de recursos (equipe)",
+        "t": "tool",
+        "p": 0,
+        "url": "https://hotmart.com/pt-BR/club/easybuilder/products/4714480/content/YOmA9D2dOd?source=CLASS_MODULES_LIST",
+        "loop": false
+      },
+      {
+        "id": "tj-byc47w",
+        "n": "Fluxograma dos processos",
+        "t": "setup",
+        "p": 0,
+        "loop": false,
+        "url": "https://www.figma.com/board/hMZj1iR2BaRAcbvB4lB0T4/Fluxograma-Easy-Builder--Oficial-?node-id=0-1&t=4NAMSROk8vNWQ67b-1"
+      }
+    ]
+  },
+  {
+    "key": "execucao",
+    "name": "Execução",
+    "varc": "--c-execucao",
+    "role": "O coração. O sistema constrói tudo que é mecânico — 3× mais rápido — e devolve o tempo pro que importa.",
+    "bricks": [
+      {
+        "id": "tj-xden4t",
+        "n": "06 · Easy Copy",
+        "t": "ia",
+        "p": 1,
+        "ref": "copy:ia"
+      },
+      {
+        "id": "tj-zd9qzg",
+        "n": "09 · Diretor Criativo",
+        "t": "ia",
+        "p": 1,
+        "ref": "design:ia"
+      },
+      {
+        "id": "tj-cy4sf2",
+        "n": "10 · Easy Image",
+        "t": "ia",
+        "p": 1,
+        "ref": "imagem-e-direcao-visual:ia"
+      },
+      {
+        "id": "tj-zyxsbf",
+        "n": "11 · Easy Coder",
+        "t": "ia",
+        "p": 1,
+        "ref": "codigo-e-efeitos:ia"
+      },
+      {
+        "id": "tj-ng0hit",
+        "n": "01 · Análise Estratégica",
+        "t": "ia",
+        "p": 2,
+        "ref": "plano-de-negocio:ia"
+      },
+      {
+        "id": "tj-13okog",
+        "n": "Extensão Easy Builder — 1.000+ componentes",
+        "t": "tool",
+        "p": 1,
+        "ref": "design:ferram"
+      },
+      {
+        "id": "tj-ivjc8x",
+        "n": "Responsividade automática",
+        "t": "tool",
+        "p": 1,
+        "ref": "responsividade:ferram"
+      },
+      {
+        "id": "tj-bd0ykb",
+        "n": "Backup WordPress (3 cliques)",
+        "t": "tool",
+        "p": 1,
+        "ref": "implementacao-tecnica:ferram"
+      },
+      {
+        "id": "tj-2h4iwx",
+        "n": "Novos drops (quinzenal)",
+        "t": "tool",
+        "p": 0
+      },
+      {
+        "id": "tj-2qz45r",
+        "n": "PageBox — 70+ Figma",
+        "t": "tool",
+        "p": 0
+      },
+      {
+        "id": "tj-y8ywno",
+        "n": "Design Easy",
+        "t": "curso",
+        "p": 1,
+        "ref": "design:aula"
+      },
+      {
+        "id": "tj-bhf9uu",
+        "n": "Fast Builder / Profissão Web Building",
+        "t": "curso",
+        "p": 0
+      },
+      {
+        "id": "tj-11b59k",
+        "n": "Figma Education",
+        "t": "bonus",
+        "p": 0
+      },
+      {
+        "id": "tj-3wrg7t",
+        "n": "Hospedagem VPS",
+        "t": "bonus",
+        "p": 0
+      },
+      {
+        "id": "tj-lfre7i",
+        "n": "Licenças Elementor",
+        "t": "bonus",
+        "p": 0
+      },
+      {
+        "id": "tj-8eyf6m",
+        "n": "Suporte com desenvolvedores",
+        "t": "suporte",
+        "p": 0
+      },
+      {
+        "id": "tj-45r3cs",
+        "n": "05 · Estrutura de Sites",
+        "t": "ia",
+        "p": 1,
+        "ref": "estrategia-da-pagina:ia",
+        "loop": false
+      },
+      {
+        "id": "tj-diy2c1",
+        "n": "+180 páginas completas",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/"
+      },
+      {
+        "id": "tj-avgthk",
+        "n": "+120 códigos & elementos",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/"
+      },
+      {
+        "id": "tj-gdl616",
+        "n": "+800 seções",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/"
+      },
+      {
+        "id": "tj-p1wgtw",
+        "n": "Templates de IA",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/ferramentas"
+      },
+      {
+        "id": "tj-fjzo2b",
+        "n": "Meus Recursos",
+        "t": "tool",
+        "p": 0,
+        "url": "https://app2.easybuilder.com.br/meus-recursos",
+        "loop": false
+      },
+      {
+        "id": "tj-2wt2f1",
+        "n": "Arsenal do Web Designer",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://aulas.easybuilder.com.br/easybuilder/aula/introducao-ao-arsenal-do-designer?trail=arsenal-do-web-designer"
+      }
+    ]
+  },
+  {
+    "key": "qualidade",
+    "name": "Qualidade",
+    "varc": "--c-qualidade",
+    "role": "O gate. Otimização, performance, segurança e o olho do Lorenzi garantem que nenhuma página saia abaixo do padrão.",
+    "bricks": [
+      {
+        "id": "tj-mp7gc4",
+        "n": "12 · Analisador de Páginas",
+        "t": "ia",
+        "p": 1,
+        "note": "o gate que toda página atravessa",
+        "ref": "qualidade-antes-de-enviar:ia"
+      },
+      {
+        "id": "tj-z9xerj",
+        "n": "Easy Optimize",
+        "t": "curso",
+        "p": 1,
+        "ref": "otimizacao:aula"
+      },
+      {
+        "id": "tj-u9ahk3",
+        "n": "11 · Easy Coder (otimização)",
+        "t": "ia",
+        "p": 1,
+        "ref": "codigo-e-efeitos:ia"
+      },
+      {
+        "id": "tj-nfcp9f",
+        "n": "Responsividade automática",
+        "t": "tool",
+        "p": 1,
+        "ref": "responsividade:ferram"
+      },
+      {
+        "id": "tj-32ieb8",
+        "n": "Backup WordPress (ambiente seguro)",
+        "t": "tool",
+        "p": 1,
+        "ref": "otimizacao:ferram"
+      },
+      {
+        "id": "tj-bq31st",
+        "n": "Tools Builder (compressor / otimizador)",
+        "t": "tool",
+        "p": 0,
+        "loop": false,
+        "url": "https://app.easybuilder.com.br/ferramentas"
+      },
+      {
+        "id": "tj-4ftivs",
+        "n": "Suporte com desenvolvedores",
+        "t": "suporte",
+        "p": 0,
+        "loop": false,
+        "url": "https://api.whatsapp.com/send/?phone=554598216210&text=Fala+Mika%21+T%C3%B4+com+um+problema+aqui%2C+pode+me+ajudar%3F&type=phone_number&app_absent=0"
+      }
+    ]
+  },
+  {
+    "key": "posicionamento",
+    "name": "Posicionamento",
+    "varc": "--c-posicionamento",
+    "role": "A entrega vira portfólio, indicação e tráfego gratuito. Fecha o volante e reabastece a Atração.",
+    "bricks": [
+      {
+        "id": "tj-ir14mh",
+        "n": "Template de Portfólio (Figma)",
+        "t": "setup",
+        "p": 2,
+        "loop": true,
+        "ref": "portfolio:ferram"
+      },
+      {
+        "id": "tj-46emcw",
+        "n": "Template de Carrossel (Instagram)",
+        "t": "setup",
+        "p": 2,
+        "loop": true,
+        "ref": "instagram:ferram"
+      },
+      {
+        "id": "tj-o5a036",
+        "n": "07 · Copy Builder — Carrossel",
+        "t": "ia",
+        "p": 2,
+        "loop": true,
+        "ref": "instagram:ia"
+      },
+      {
+        "id": "tj-tomlx8",
+        "n": "10 · Easy Image (mockups)",
+        "t": "ia",
+        "p": 1,
+        "ref": "imagem-e-direcao-visual:ia"
+      },
+      {
+        "id": "tj-0v877x",
+        "n": "02 · ICP e Posicionamento",
+        "t": "ia",
+        "p": 2,
+        "ref": "posicionamento:ia"
+      },
+      {
+        "id": "tj-gbnhg9",
+        "n": "Comunidade Behance",
+        "t": "comunidade",
+        "p": 4,
+        "ref": "estar-no-ambiente-certo:ferram"
+      },
+      {
+        "id": "tj-hlvck4",
+        "n": "Coleta de depoimento",
+        "t": "processo",
+        "p": 2,
+        "ref": "prova-social:ferram"
+      }
+    ]
+  }
+]

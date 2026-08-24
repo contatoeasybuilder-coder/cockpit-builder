@@ -110,6 +110,19 @@ export type NoBoard = {
   raio: number | null;
   /** 0.1 a 1. Zero seria nó invisível que continua clicável. */
   opacidade: number | null;
+  /**
+   * Multiplicador visual do conteúdo inteiro — 1 = padrão, 2 = dobro.
+   *
+   * `fs` muda o `font-size` do WRAPPER; texto migrado do board legado
+   * (`html`, ex.: `.ftitle`, `.fico .lbl`) declara o próprio tamanho em px
+   * dentro do HTML, e um valor próprio no elemento sempre vence herança do
+   * pai — `fs` nesses nós grava e não muda nada na tela, um beco sem saída
+   * que ninguém enxergava até tentar. `escala` aplica `transform: scale()`
+   * por cima do que já está desenhado, então funciona não importa a unidade
+   * que o CSS de dentro declarou — é o mesmo motivo por trás de um resize de
+   * imagem: reamostra o pixel, não pergunta o que ele é.
+   */
+  escala: number | null;
 };
 
 export type ArestaBoard = {
@@ -291,4 +304,16 @@ export type Pilar = {
   titulo: string;
   andar: string;
   cor: string;
+};
+
+/**
+ * Um pilar SEM prédio — botão a mais na barra da Obra que manda direto pra
+ * outra ferramenta, sem entrar no desenho isométrico (sem andar, sem
+ * checklist, sem câmera). Lista à parte, e não mais um `1|2|3|4` fixo como os
+ * quatro prédios de `pilares.ts`, porque esta cresce em número.
+ */
+export type PilarExtra = {
+  id: string;
+  label: string;
+  url: string;
 };

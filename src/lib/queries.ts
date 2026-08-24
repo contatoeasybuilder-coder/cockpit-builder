@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { gravar, idsComCanvas, ler, remover } from "./dados";
 import { desfazer as desfazerArquivo } from "./historico";
+import type { Fase, Natureza, Pilar as PilarTijolo, Tijolo } from "./flywheel";
 import { novoId } from "./ids";
 import { TETO_8020, TETO_MARCA, type ChaveVaga, type LinkExtra, type Passo, type Plataforma, type Vaga } from "./model";
 import { PASSOS } from "./passos";
@@ -14,6 +15,7 @@ import type {
   NoBoard,
   Oitenta,
   Pagina,
+  PilarExtra,
   TipoItem,
   Vista,
 } from "./model";
@@ -287,6 +289,90 @@ export async function alternarOitentaVinte(passoId: string, vaga: ChaveVaga): Pr
   gravar("oitenta-vinte.json", mapa);
 }
 
+// --- pilares extras: links que saem da Obra sem virar prédio ---------------
+// A ordem do array É a ordem na barra — sem campo `ordem` à parte pra não
+// desincronizar as duas.
+
+const lerPilaresExtras = () => ler<PilarExtra[]>("pilares-extras.json", []);
+const gravarPilaresExtras = (dado: PilarExtra[]) => gravar("pilares-extras.json", dado);
+
+export const listarPilaresExtras = cache(async (): Promise<PilarExtra[]> => lerPilaresExtras());
+
+export async function criarPilarExtra(): Promise<void> {
+  const lista = lerPilaresExtras();
+  lista.push({ id: novoId("pextra"), label: "Novo link", url: "" });
+  gravarPilaresExtras(lista);
+}
+
+export async function salvarPilarExtra(
+  id: string,
+  patch: { label: string; url: string },
+): Promise<void> {
+  const lista = lerPilaresExtras();
+  const alvo = lista.find((p) => p.id === id);
+  if (!alvo) return;
+  alvo.label = patch.label;
+  alvo.url = patch.url;
+  gravarPilaresExtras(lista);
+}
+
+export async function excluirPilarExtra(id: string): Promise<void> {
+  gravarPilaresExtras(lerPilaresExtras().filter((p) => p.id !== id));
+}
+
+// --- os tijolos do Motor (lib/flywheel.ts) ----------------------------------
+// Migrado de `const PHASES` (código) pra cá (dado) em 24/08/2026 — mesma
+// virada que o entregável fez pra Obra. `key` da fase é o identificador
+// estável; as 6 fases em si (nome, cor, papel) continuam fixas no código, só
+// os tijolos DENTRO delas viram e saem.
+
+const lerFases = () => ler<Fase[]>("tijolos.json", []);
+const gravarFases = (dado: Fase[]) => gravar("tijolos.json", dado);
+
+export const listarFases = cache(async (): Promise<Fase[]> => lerFases());
+
+type PatchTijolo = {
+  n: string;
+  t: Natureza;
+  p: PilarTijolo;
+  note?: string;
+  loop?: boolean;
+  url?: string;
+};
+
+export async function criarTijolo(faseKey: string, patch: PatchTijolo): Promise<void> {
+  const novo: Tijolo = { id: novoId("tj"), ...patch };
+  gravarFases(
+    lerFases().map((f) => (f.key === faseKey ? { ...f, bricks: [...f.bricks, novo] } : f)),
+  );
+}
+
+/**
+ * Grava as edições E move o tijolo de fase quando `faseKey` mudou — é o mesmo
+ * gesto: a fase É a linha em que o tijolo mora, não uma etiqueta separada.
+ * `ref` não entra no patch de propósito: é a costura com o andar da Obra, e a
+ * UI de edição não expõe esse campo — sem isso ela apagaria o link cada vez
+ * que o dono só queria trocar o nome.
+ */
+export async function salvarTijolo(id: string, faseKey: string, patch: PatchTijolo): Promise<void> {
+  let achado: Tijolo | undefined;
+  const semOrigem = lerFases().map((f) => {
+    const i = f.bricks.findIndex((b) => b.id === id);
+    if (i < 0) return f;
+    achado = f.bricks[i];
+    return { ...f, bricks: f.bricks.filter((b) => b.id !== id) };
+  });
+  if (!achado) return;
+  const atualizado: Tijolo = { ...achado, ...patch };
+  gravarFases(
+    semOrigem.map((f) => (f.key === faseKey ? { ...f, bricks: [...f.bricks, atualizado] } : f)),
+  );
+}
+
+export async function excluirTijolo(id: string): Promise<void> {
+  gravarFases(lerFases().map((f) => ({ ...f, bricks: f.bricks.filter((b) => b.id !== id) })));
+}
+
 // --- escrita ---------------------------------------------------------------
 
 /** Página nova nasce SEM checkpoint — barra cheia de botão morto ninguém pediu. */
@@ -453,7 +539,10 @@ export async function moverNos(
 export async function estiloNo(
   id: string,
   patch: Partial<
-    Pick<NoBoard, "cor" | "corTxt" | "contorno" | "fs" | "fw" | "ta" | "raio" | "opacidade">
+    Pick<
+      NoBoard,
+      "cor" | "corTxt" | "contorno" | "fs" | "fw" | "ta" | "raio" | "opacidade" | "escala"
+    >
   >,
 ) {
   patchNo(id, patch);
@@ -529,6 +618,7 @@ export async function criarNo(
     ta: null,
     raio: null,
     opacidade: null,
+    escala: null,
   });
   gravarCanvas(paginaId, canvas);
   return id;

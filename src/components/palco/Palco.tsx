@@ -11,7 +11,9 @@ import type {
   Oitenta,
   Pagina,
   Passo,
+  PilarExtra,
 } from "@/lib/model";
+import type { Fase } from "@/lib/flywheel";
 
 // ---------------------------------------------------------------------------
 // O palco — o canvas, sempre
@@ -41,6 +43,8 @@ export default function Palco({
   onItem,
   oitentaVinte,
   passos,
+  pilaresExtras,
+  fases,
   gavetas,
   andarInicial,
   faseInicial,
@@ -57,6 +61,8 @@ export default function Palco({
   onItem: (id: string | null) => void;
   oitentaVinte: Oitenta;
   passos: Passo[];
+  pilaresExtras: PilarExtra[];
+  fases: Fase[];
   gavetas: GavetasDaPagina;
   andarInicial?: string;
   faseInicial?: string;
@@ -64,11 +70,18 @@ export default function Palco({
   // A Obra não é canvas de nós: é o quarteirão isométrico dos 4 pilares,
   // desenhado a partir da Ordem 0 (lib/passos.ts).
   if (pagina.id === ID_OBRA)
-    return <Obra passos={passos} oitentaVinte={oitentaVinte} andarInicial={andarInicial} />;
+    return (
+      <Obra
+        passos={passos}
+        oitentaVinte={oitentaVinte}
+        pilaresExtras={pilaresExtras}
+        andarInicial={andarInicial}
+      />
+    );
 
   // O Trilho também não é canvas de nós: é a roda do funil anti-prospecção com
-  // o arsenal por setor, desenhada a partir de lib/flywheel.ts.
-  if (pagina.id === ID_MOTOR) return <Motor faseInicial={faseInicial} />;
+  // o arsenal por setor, cujo conteúdo vem de `dados/tijolos.json`.
+  if (pagina.id === ID_MOTOR) return <Motor fases={fases} faseInicial={faseInicial} />;
 
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden">

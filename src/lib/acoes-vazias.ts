@@ -73,6 +73,14 @@ export const alternarOitentaVinteAction = nada;
 export const salvarEntregavelAction = nada;
 export const excluirEntregavelAction = nada;
 
+export const criarPilarExtraAction = nada;
+export const salvarPilarExtraAction = nada;
+export const excluirPilarExtraAction = nada;
+
+export const criarTijoloAction = nada;
+export const salvarTijoloAction = nada;
+export const excluirTijoloAction = nada;
+
 export const garantirAbasAction = nada;
 export const criarAbaAction = nada;
 export const renomearAbaAction = nada;
@@ -122,6 +130,12 @@ const _conferido = {
   alternarOitentaVinteAction,
   salvarEntregavelAction,
   excluirEntregavelAction,
+  criarPilarExtraAction,
+  salvarPilarExtraAction,
+  excluirPilarExtraAction,
+  criarTijoloAction,
+  salvarTijoloAction,
+  excluirTijoloAction,
   garantirAbasAction,
   criarAbaAction,
   renomearAbaAction,

@@ -1,12 +1,17 @@
 // ---------------------------------------------------------------------------
 // O FLYWHEEL — o arsenal por setor
 // ---------------------------------------------------------------------------
-// Extraído verbatim do board legado. É o conteúdo da subtarefa #7 (as
-// funcionalidades por setor): 6 fases do ciclo, cada uma com os "tijolos" que
-// vivem nela. Um tijolo pode aparecer em mais de uma fase — aparece onde
-// agrega, e isso é de propósito.
+// 6 fases do ciclo, cada uma com os "tijolos" que vivem nela. Um tijolo pode
+// aparecer em mais de uma fase — aparece onde agrega, e isso é de propósito
+// (cada aparição é uma linha própria, com o próprio `id`; editar uma não
+// mexe na outra).
 //
-// Isto é DADO, não desenho. O componente é uma leitura dele.
+// O CONTEÚDO (as 6 fases e os tijolos) saiu daqui em 24/08/2026 e foi morar
+// em `dados/tijolos.json`, editável pela UI do Motor (`PODE_EDITAR`) — mesma
+// virada que `dados/passo-entregaveis.json` fez pra Obra. O que fica NESTE
+// arquivo é só vocabulário fixo: os tipos, os ícones e os rótulos, que não
+// fazem sentido editar por tela porque mudam o CÓDIGO que desenha, não o
+// conteúdo que ele mostra.
 // ---------------------------------------------------------------------------
 
 /** Natureza do tijolo: o ícone diz O QUE ele é; a cor, em que fase vive. */
@@ -18,6 +23,7 @@ export type Natureza =
 export type Pilar = 0 | 1 | 2 | 3 | 4;
 
 export type Tijolo = {
+  id: string;
   n: string;
   t: Natureza;
   note?: string;
@@ -53,6 +59,21 @@ export type Tijolo = {
    * é pior que ausência de link.
    */
   ref?: string;
+
+  /**
+   * Link EXTERNO do tijolo, pra quando o destino não é um andar da Obra.
+   *
+   * `ref` cobre o caso comum: o mesmo entregável existe dos dois lados, e o
+   * tijolo aponta pro andar que o guarda. Não cobre o item que só existe aqui
+   * — "Meus Recursos" e "Compartilhamento de recursos" são da plataforma, não
+   * nascem de passo nenhum (`p:0`), e mandar o aluno pra Obra não o levaria a
+   * lugar nenhum. Sem este campo a única saída seria inventar um passo só pra
+   * pendurar a URL.
+   *
+   * `ref` continua ganhando quando os dois existem: a Obra é a casa do
+   * entregável, o link externo é o atalho de quem não tem casa.
+   */
+  url?: string;
 };
 
 export const PILARES: Record<Pilar, { n: string; c: string }> = {
@@ -60,7 +81,7 @@ export const PILARES: Record<Pilar, { n: string; c: string }> = {
   2: { n: "Pilar 02 · Valor percebido", c: "var(--c-p2)" },
   3: { n: "Pilar 03 · Gestão e eficiência", c: "var(--c-p3)" },
   4: { n: "Pilar 04 · Ambiente e mentalidade", c: "var(--c-p4)" },
-  0: { n: "Sem pilar mapeado", c: "var(--texto-3)" },
+  0: { n: "Extras", c: "var(--texto-3)" },
 };
 
 export type Fase = {
@@ -87,99 +108,25 @@ export const ICONS={
 
 export const NAT={ia:'IA',tool:'Ferramenta',setup:'Setup',curso:'Curso',comunidade:'Comunidade',mentoria:'Mentoria',suporte:'Suporte',bonus:'Bônus',processo:'Processo'} as Record<Natureza, string>;
 
-export const PHASES=[
-  {key:'atracao', name:'Atração', varc:'--c-atracao',
-   role:'Leads chegam sem prospecção ativa — posicionamento, portfólio e conteúdo fazem o trabalho por você.',
-   bricks:[
-     {n:'02 · ICP e Posicionamento',t:'ia',p:2,ref:'posicionamento:ia'},
-     {n:'08 · Copy Builder — Ads',t:'ia',p:2,ref:'trafego-pago-nitro:ia'},
-     {n:'07 · Copy Builder — Carrossel',t:'ia',p:2,ref:'instagram:ia'},
-     {n:'10 · Easy Image',t:'ia',p:1,ref:'imagem-e-direcao-visual:ia'},
-     {n:'Template de Portfólio (Behance)',t:'setup',p:2,ref:'portfolio:ferram'},
-     {n:'Template de Carrossel (Instagram)',t:'setup',p:2,ref:'instagram:ferram'},
-     {n:'Comunidade Behance',t:'comunidade',p:0},
-     {n:'Anti Prospecção',t:'curso',p:2,ref:'posicionamento:aula'},
-     {n:'Easy Sales',t:'curso',p:2,ref:'atendimento:aula'},
-     {n:'Indicação de clientes grandes',t:'comunidade',p:4},
-     {n:'Arena Builder (marketplace)',t:'comunidade',p:0},
-     {n:'Rede de contratação interna',t:'comunidade',p:0},
-     {n:'Tools Builder (isca / front-end)',t:'tool',p:0}
-   ]},
-  {key:'venda', name:'Venda', varc:'--c-venda',
-   role:'Qualquer pessoa vende como o Lorenzi. A IA investiga o lead e conduz a conversa até o sim.',
-   bricks:[
-     {n:'01 · Análise Estratégica',t:'ia',p:2,ref:'plano-de-negocio:ia'},
-     {n:'03 · Atendimento e Negociação',t:'ia',p:2,ref:'atendimento:ia'},
-     {n:'04 · Webson Vendedor',t:'ia',p:0},
-     {n:'02 · ICP e Posicionamento',t:'ia',p:2,ref:'posicionamento:ia'},
-     {n:'Proposta comercial',t:'setup',p:2,ref:'proposta-profissional:ferram'},
-     {n:'Contrato profissional',t:'setup',p:3,ref:'proteger-escopo-e-contrato:ferram'},
-     {n:'Easy Sales',t:'curso',p:2,ref:'atendimento:aula'}
-   ]},
-  {key:'gestao', name:'Gestão', varc:'--c-gestao',
-   role:'A entrada e a organização do projeto, processualizadas. Briefing, contrato, pastas, financeiro — nada se perde.',
-   bricks:[
-     {n:'Formulários de briefing',t:'setup',p:3,ref:'onboarding-do-cliente:ferram'},
-     {n:'Formulário de coleta de dados',t:'setup',p:0},
-     {n:'Gestão ClickUp (Setup Builder)',t:'setup',p:3,ref:'entregar-no-prazo:ferram'},
-     {n:'Pasta modelo (Google Drive)',t:'setup',p:3,ref:'conciliar-as-demandas:ferram'},
-     {n:'Fluxograma dos processos',t:'setup',p:0},
-     {n:'Planilha financeira',t:'setup',p:3,ref:'controle-financeiro:ferram'},
-     {n:'Contrato profissional',t:'setup',p:3,ref:'proteger-escopo-e-contrato:ferram'},
-     {n:'Proposta comercial',t:'setup',p:2,ref:'proposta-profissional:ferram'},
-     {n:'Compartilhamento de recursos (equipe)',t:'tool',p:0},
-     {n:'Meus Recursos',t:'tool',p:0}
-   ]},
-  {key:'execucao', name:'Execução', varc:'--c-execucao',
-   role:'O coração. O sistema constrói tudo que é mecânico — 3× mais rápido — e devolve o tempo pro que importa.',
-   bricks:[
-     {n:'05 · Estrutura de Sites',t:'ia',p:1,ref:'estrategia-da-pagina:ia'},
-     {n:'06 · Easy Copy',t:'ia',p:1,ref:'copy:ia'},
-     {n:'09 · Diretor Criativo',t:'ia',p:1,ref:'design:ia'},
-     {n:'10 · Easy Image',t:'ia',p:1,ref:'imagem-e-direcao-visual:ia'},
-     {n:'11 · Easy Coder',t:'ia',p:1,ref:'codigo-e-efeitos:ia'},
-     {n:'01 · Análise Estratégica',t:'ia',p:2,ref:'plano-de-negocio:ia'},
-     {n:'Extensão Easy Builder — 1.000+ componentes',t:'tool',p:1,ref:'design:ferram'},
-     {n:'+180 páginas completas',t:'tool',p:0},
-     {n:'+800 seções',t:'tool',p:0},
-     {n:'+120 códigos & elementos',t:'tool',p:0},
-     {n:'Responsividade automática',t:'tool',p:1,ref:'responsividade:ferram'},
-     {n:'Templates de IA',t:'tool',p:0},
-     {n:'Backup WordPress (3 cliques)',t:'tool',p:1,ref:'implementacao-tecnica:ferram'},
-     {n:'Meus Recursos',t:'tool',p:0},
-     {n:'Novos drops (quinzenal)',t:'tool',p:0},
-     {n:'PageBox — 70+ Figma',t:'tool',p:0},
-     {n:'Arsenal do Web Designer',t:'tool',p:0},
-     {n:'Design Easy',t:'curso',p:1,ref:'design:aula'},
-     {n:'Fast Builder / Profissão Web Building',t:'curso',p:0},
-     {n:'Figma Education',t:'bonus',p:0},
-     {n:'Hospedagem VPS',t:'bonus',p:0},
-     {n:'Licenças Elementor',t:'bonus',p:0},
-     {n:'Suporte com desenvolvedores',t:'suporte',p:0}
-   ]},
-  {key:'qualidade', name:'Qualidade', varc:'--c-qualidade',
-   role:'O gate. Otimização, performance, segurança e o olho do Lorenzi garantem que nenhuma página saia abaixo do padrão.',
-   bricks:[
-     {n:'12 · Analisador de Páginas',t:'ia',p:1,note:'o gate que toda página atravessa',ref:'qualidade-antes-de-enviar:ia'},
-     {n:'Easy Optimize',t:'curso',p:1,ref:'otimizacao:aula'},
-     {n:'11 · Easy Coder (otimização)',t:'ia',p:1,ref:'codigo-e-efeitos:ia'},
-     {n:'Responsividade automática',t:'tool',p:1,ref:'responsividade:ferram'},
-     {n:'Tools Builder (compressor / otimizador)',t:'tool',p:0},
-     {n:'Backup WordPress (ambiente seguro)',t:'tool',p:1,ref:'otimizacao:ferram'},
-     {n:'Suporte com desenvolvedores',t:'suporte',p:0}
-   ]},
-  {key:'posicionamento', name:'Posicionamento', varc:'--c-posicionamento',
-   role:'A entrega vira portfólio, indicação e tráfego gratuito. Fecha o volante e reabastece a Atração.',
-   bricks:[
-     {n:'Template de Portfólio (Figma)',t:'setup',p:2,loop:true,ref:'portfolio:ferram'},
-     {n:'Template de Carrossel (Instagram)',t:'setup',p:2,loop:true,ref:'instagram:ferram'},
-     {n:'07 · Copy Builder — Carrossel',t:'ia',p:2,loop:true,ref:'instagram:ia'},
-     {n:'10 · Easy Image (mockups)',t:'ia',p:1,ref:'imagem-e-direcao-visual:ia'},
-     {n:'02 · ICP e Posicionamento',t:'ia',p:2,ref:'posicionamento:ia'},
-     {n:'Comunidade Behance',t:'comunidade',p:0},
-     {n:'Coleta de depoimento',t:'processo',p:2,ref:'prova-social:ferram'}
-   ]}
-] as Fase[];
+/**
+ * As 6 fases, só o metadado estrutural — sem os tijolos.
+ *
+ * É pro nó em miniatura do board (`canvas/animacoes/Flywheel.tsx`): ele não
+ * lista tijolo nem edita nada, só orienta pra fase certa no Motor cheio
+ * (clique manda pra `?fase=`). Fica em código porque nome/cor/ordem das 6
+ * fases não é o que este trabalho tornou editável — só o CONTEÚDO dentro
+ * delas (`dados/tijolos.json`, lido por `motor/Motor.tsx`) é. Se um dia esse
+ * nó também precisar do total de tijolos por fase, ele passa a exigir dado
+ * assíncrono — hoje não vale a complicação pra um número decorativo.
+ */
+export const FASES_META: { key: string; name: string; varc: string }[] = [
+  { key: "atracao", name: "Atração", varc: "--c-atracao" },
+  { key: "venda", name: "Venda", varc: "--c-venda" },
+  { key: "gestao", name: "Gestão", varc: "--c-gestao" },
+  { key: "execucao", name: "Execução", varc: "--c-execucao" },
+  { key: "qualidade", name: "Qualidade", varc: "--c-qualidade" },
+  { key: "posicionamento", name: "Posicionamento", varc: "--c-posicionamento" },
+];
 
 /** A base que sustenta as 6 fases — não gira, sustenta. */
 export const FOUNDATION=[

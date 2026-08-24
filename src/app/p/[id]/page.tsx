@@ -5,11 +5,13 @@ import {
   getGavetas,
   getPagina,
   listarArvore,
+  listarFases,
   listarOitentaVinte,
   listarPassosDaObra,
+  listarPilaresExtras,
   listarPublicadas,
 } from "@/lib/queries";
-import { ID_OBRA } from "@/lib/passos";
+import { ID_MOTOR, ID_OBRA } from "@/lib/passos";
 import { PODE_EDITAR } from "@/lib/modo";
 
 /**
@@ -57,7 +59,7 @@ export default async function PaginaDoCockpit({
   // As gavetas vêm junto com o canvas, não uma por clique: são dezenas de
   // linhas no total, e a gaveta abrir instantânea vale mais que a leitura
   // economizada em quem nunca clica.
-  const [arvore, achado, canvas, oitentaVinte, gavetas, passos, publicadas] =
+  const [arvore, achado, canvas, oitentaVinte, gavetas, passos, pilaresExtras, fases, publicadas] =
     await Promise.all([
       listarArvore(),
       getPagina(id),
@@ -65,6 +67,8 @@ export default async function PaginaDoCockpit({
       id === ID_OBRA ? listarOitentaVinte() : Promise.resolve({}),
       getGavetas(id),
       id === ID_OBRA ? listarPassosDaObra() : Promise.resolve([]),
+      id === ID_OBRA ? listarPilaresExtras() : Promise.resolve([]),
+      id === ID_MOTOR ? listarFases() : Promise.resolve([]),
       listarPublicadas(),
     ]);
   if (!achado) notFound();
@@ -93,6 +97,8 @@ export default async function PaginaDoCockpit({
       arestas={canvas.arestas}
       oitentaVinte={oitentaVinte}
       passos={passos}
+      pilaresExtras={pilaresExtras}
+      fases={fases}
       gavetas={gavetas}
     />
   );

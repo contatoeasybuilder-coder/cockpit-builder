@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { FOUNDATION, ICONS, NAT, PHASES, PILARES } from "@/lib/flywheel";
-import type { Natureza, Pilar } from "@/lib/flywheel";
+import { Link2, PenLine, Plus, Trash2, X } from "lucide-react";
+import { FOUNDATION, ICONS, NAT, PILARES } from "@/lib/flywheel";
+import type { Fase, Natureza, Pilar, Tijolo } from "@/lib/flywheel";
 import { ID_OBRA } from "@/lib/passos";
+import { PODE_EDITAR } from "@/lib/modo";
+import { criarTijoloAction, excluirTijoloAction, salvarTijoloAction } from "@/app/actions";
 import { useRetrato } from "@/components/obra/useRetrato";
+import { useFocusTrap } from "@/components/obra/ModalAbertura";
 
 // ---------------------------------------------------------------------------
 // O MOTOR DE TIJOLOS — a tela
@@ -39,7 +43,6 @@ const R_MOM_IN = 418;
 const R_MOM_OUT = 452;
 const GAP = 2.2;
 const R_FAISCA = (R_MOM_IN + R_MOM_OUT) / 2;
-const PASSO = 360 / PHASES.length;
 
 const polar = (r: number, deg: number): [number, number] => {
   const a = ((deg - 90) * Math.PI) / 180;
@@ -152,8 +155,17 @@ function fiadas(a0: number, a1: number, cor: string) {
   return linhas;
 }
 
-export default function Motor({ faseInicial }: { faseInicial?: string }) {
+export default function Motor({
+  fases,
+  faseInicial,
+}: {
+  fases: Fase[];
+  faseInicial?: string;
+}) {
+  const PASSO = 360 / fases.length;
   const [aberta, setAberta] = useState<number | null>(null);
+  /** O tijolo em edição — `"novo"` cria dentro da fase aberta. `PODE_EDITAR` gateia tudo isto. */
+  const [editandoTijolo, setEditandoTijolo] = useState<Tijolo | "novo" | null>(null);
 
   /* O Alicerce nasce FECHADO no celular — 5 famílias de texto de referência
      abertas de cara competiam por altura com a roda antes de qualquer clique
@@ -174,7 +186,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
   const [faseAplicada, setFaseAplicada] = useState<string | undefined>(undefined);
   if (faseInicial && faseInicial !== faseAplicada) {
     setFaseAplicada(faseInicial);
-    const i = PHASES.findIndex((p) => p.key === faseInicial);
+    const i = fases.findIndex((p) => p.key === faseInicial);
     if (i >= 0) setAberta(i);
   }
   /**
@@ -213,7 +225,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
       anterior = ts;
       t = (t + dt * 40) % 360; // uma volta a cada 9s, igual ao legado
       setTheta(t);
-      const setor = Math.floor(t / PASSO) % PHASES.length;
+      const setor = Math.floor(t / PASSO) % fases.length;
       if (setor !== setorAnterior) {
         setorAnterior = setor;
         setPulsando(setor);
@@ -222,7 +234,11 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
     }
     raf = requestAnimationFrame(quadro);
     return () => cancelAnimationFrame(raf);
-  }, [movimento]);
+    // `fases.length` é o número de SETORES (as 6 fases fixas), não de tijolos
+    // — editar/criar/excluir tijolo nunca muda isto. Ainda assim entra na
+    // lista pra fechar o lint honesto: se um dia fase virar editável também,
+    // este efeito já reage sozinho em vez de girar com o passo velho.
+  }, [movimento, PASSO, fases.length]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -232,20 +248,22 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
         setAberta(null);
         return;
       }
-      if (e.key === "ArrowRight") setAberta((i) => ((i ?? 0) + 1) % PHASES.length);
+      if (e.key === "ArrowRight") setAberta((i) => ((i ?? 0) + 1) % fases.length);
       if (e.key === "ArrowLeft")
-        setAberta((i) => ((i ?? 0) + PHASES.length - 1) % PHASES.length);
+        setAberta((i) => ((i ?? 0) + fases.length - 1) % fases.length);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [aberta]);
+  }, [aberta, fases.length]);
 
+  // `[fases]`, não `[]`: era seguro quando `PHASES` era constante de módulo —
+  // agora que o conteúdo é editável, a contagem precisa acompanhar a prop.
   const total = useMemo(
-    () => PHASES.reduce((s, p) => s + p.bricks.length, 0),
-    [],
+    () => fases.reduce((s, p) => s + p.bricks.length, 0),
+    [fases],
   );
 
-  const fase = aberta !== null ? PHASES[aberta] : null;
+  const fase = aberta !== null ? fases[aberta] : null;
 
   /** Do que a fase é feita — leitura de uma olhada, sem contar linha por linha. */
   const composicao = useMemo(() => {
@@ -333,7 +351,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
-              {PHASES.map((p, i) => (
+              {fases.map((p, i) => (
                 <linearGradient
                   key={p.key}
                   id={`mtj-grad${i}`}
@@ -346,7 +364,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                   <stop offset="1" stopColor={`var(${p.varc})`} stopOpacity=".12" />
                 </linearGradient>
               ))}
-              {PHASES.map((p, i) => {
+              {fases.map((p, i) => {
                 const a0 = i * PASSO;
                 const a1 = a0 + PASSO;
                 const meio = (a0 + a1) / 2;
@@ -395,7 +413,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
               })}
             </g>
 
-            {PHASES.map((p, i) => {
+            {fases.map((p, i) => {
               const a0 = i * PASSO + GAP / 2;
               const a1 = (i + 1) * PASSO - GAP / 2;
               const meio = (a0 + a1) / 2;
@@ -503,7 +521,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                   aberta * PASSO + GAP / 2 + 1,
                   (aberta + 1) * PASSO - GAP / 2 - 1,
                 )}
-                stroke={`var(${PHASES[aberta].varc})`}
+                stroke={`var(${fases[aberta].varc})`}
               />
             )}
 
@@ -535,7 +553,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
               <b>o sistema constrói.</b>
             </div>
             <div className="hub-sub">
-              {PHASES.length} fases · {total} encaixes · 1 volante
+              {fases.length} fases · {total} encaixes · 1 volante
             </div>
           </div>
           <div className="loopTag" title="A entrega vira o próximo lead">
@@ -622,11 +640,19 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                            `<div>`: link que não leva a lugar nenhum é pior que
                            ausência de link, porque só se descobre clicando. */
                         const andar = b.ref?.split(":")[0];
+                        /* Sem `ref` mas com `url`: o tijolo é da plataforma e
+                           não tem andar na Obra — vai pro destino externo em
+                           aba nova. `ref` ganha quando os dois existem. */
+                        const externo = !andar && b.url ? b.url : null;
                         const comum = {
-                          className: clsx("mm-tij", andar && "temLink"),
+                          className: clsx("mm-tij", (andar || externo) && "temLink"),
                           "data-fam": FAMILIA[b.t],
                           style: {
                             animationDelay: `${Math.min(k, 14) * 0.026}s`,
+                            // abre espaço no fim da linha pro lápis de editar
+                            // não cair em cima do selo/seta que `.mm-ac` já
+                            // empurra pro canto com `margin-left:auto`
+                            paddingRight: PODE_EDITAR ? 30 : undefined,
                           },
                         };
                         /* Título em cima, natureza embaixo — lista de sistema
@@ -644,7 +670,7 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                               {b.loop && (
                                 <span className="marca mciclo">Fecha o ciclo</span>
                               )}
-                              {andar && (
+                              {(andar || externo) && (
                                 <span className="mm-seta" aria-hidden>
                                   ›
                                 </span>
@@ -652,17 +678,36 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                             </span>
                           </>
                         );
-                        return andar ? (
-                          <Link
-                            key={b.n + k}
-                            href={`/p/${ID_OBRA}?andar=${andar}`}
-                            {...comum}
-                          >
+                        const linha = andar ? (
+                          <Link href={`/p/${ID_OBRA}?andar=${andar}`} {...comum}>
                             {dentro}
                           </Link>
-                        ) : (
-                          <div key={b.n + k} {...comum}>
+                        ) : externo ? (
+                          <a href={externo} target="_blank" rel="noreferrer" {...comum}>
                             {dentro}
+                          </a>
+                        ) : (
+                          <div {...comum}>{dentro}</div>
+                        );
+                        /* Sem editor no build do aluno: nem o wrapper extra
+                           existe — zero mudança de DOM em troca de nada. */
+                        if (!PODE_EDITAR) return <div key={b.id}>{linha}</div>;
+                        return (
+                          <div key={b.id} className="relative">
+                            {linha}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setEditandoTijolo(b);
+                              }}
+                              aria-label={`Editar ${b.n}`}
+                              title="Editar tijolo"
+                              className="absolute right-1.5 top-1/2 z-10 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md text-white/35 opacity-70 transition hover:bg-white/10 hover:text-white hover:opacity-100"
+                            >
+                              <PenLine size={12} />
+                            </button>
                           </div>
                         );
                       })}
@@ -670,6 +715,15 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                     </div>
                   </div>
                 ))}
+                {PODE_EDITAR && (
+                  <button
+                    type="button"
+                    onClick={() => setEditandoTijolo("novo")}
+                    className="mt-1 flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11.5px] font-medium text-texto-2 transition hover:bg-white/[.06]"
+                  >
+                    <Plus size={14} /> Adicionar tijolo
+                  </button>
+                )}
               </div>
 
               {/* A conferência fica na tela, não numa planilha: quantos tijolos
@@ -685,16 +739,16 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
                   <button
                     type="button"
                     onClick={() =>
-                      setAberta((aberta + PHASES.length - 1) % PHASES.length)
+                      setAberta((aberta + fases.length - 1) % fases.length)
                     }
                   >
-                    ← {PHASES[(aberta + PHASES.length - 1) % PHASES.length].name}
+                    ← {fases[(aberta + fases.length - 1) % fases.length].name}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAberta((aberta + 1) % PHASES.length)}
+                    onClick={() => setAberta((aberta + 1) % fases.length)}
                   >
-                    {PHASES[(aberta + 1) % PHASES.length].name} →
+                    {fases[(aberta + 1) % fases.length].name} →
                   </button>
                 </span>
               </footer>
@@ -741,6 +795,179 @@ export default function Motor({ faseInicial }: { faseInicial?: string }) {
           </div>
         </div>
       </section>
+
+      {PODE_EDITAR && editandoTijolo && fase && (
+        <ModalEditorTijolo
+          tijolo={editandoTijolo === "novo" ? null : editandoTijolo}
+          faseAtual={fase}
+          fases={fases}
+          onFechar={() => setEditandoTijolo(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+const NATUREZAS = Object.keys(NAT) as Natureza[];
+const PILARES_ORDEM: Pilar[] = [0, 1, 2, 3, 4];
+
+/**
+ * O tijolo inteiro, editável: nome, natureza, fase (em qual setor da roda ele
+ * mora), pilar de origem e o link externo. `ref` — a costura com o andar da
+ * Obra — fica de fora do formulário de propósito: é gerada por curadoria
+ * manual entre dois arquivos (ver o comentário em `flywheel.ts`), e expor um
+ * campo de texto livre pra ela deixaria fácil quebrar o link sem querer só
+ * trocando o nome do tijolo.
+ */
+function ModalEditorTijolo({
+  tijolo,
+  faseAtual,
+  fases,
+  onFechar,
+}: {
+  tijolo: Tijolo | null;
+  faseAtual: Fase;
+  fases: Fase[];
+  onFechar: () => void;
+}) {
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(dialogRef);
+
+  const [n, setN] = useState(tijolo?.n ?? "");
+  const [t, setT] = useState<Natureza>(tijolo?.t ?? "tool");
+  const [faseKey, setFaseKey] = useState(faseAtual.key);
+  const [p, setP] = useState<Pilar>(tijolo?.p ?? 0);
+  const [note, setNote] = useState(tijolo?.note ?? "");
+  const [loop, setLoop] = useState(!!tijolo?.loop);
+  const [url, setUrl] = useState(tijolo?.url ?? "");
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [salvando, iniciar] = useTransition();
+
+  const urlValida = !url.trim() || /^https?:\/\//i.test(url.trim());
+
+  useEffect(() => {
+    const onKey = (evento: KeyboardEvent) => {
+      if (evento.key !== "Escape") return;
+      evento.stopPropagation();
+      onFechar();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onFechar]);
+
+  const salvar = () =>
+    iniciar(async () => {
+      const patch = { n, t, p, note: note.trim() || undefined, loop, url: url.trim() || undefined };
+      if (tijolo) await salvarTijoloAction(tijolo.id, faseKey, patch);
+      else await criarTijoloAction(faseKey, patch);
+      onFechar();
+    });
+  const excluir = () =>
+    iniciar(async () => {
+      if (tijolo) await excluirTijoloAction(tijolo.id);
+      onFechar();
+    });
+
+  return (
+    <div className="absolute inset-0 z-50 grid place-items-center bg-[#070a11]/70 p-3 backdrop-blur-md sm:p-6" onMouseDown={onFechar}>
+      <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={tijolo ? `Editar ${tijolo.n}` : "Novo tijolo"}
+        onMouseDown={(evento) => evento.stopPropagation()}
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[560px] flex-col overflow-hidden rounded-[20px] border border-white/[.14] bg-[#1d212b] shadow-[0_32px_120px_-24px_#000] sm:max-h-[min(760px,calc(100dvh-3rem))]"
+      >
+        <div className="flex h-11 flex-none items-center border-b border-white/[.09] bg-white/[.025] px-4">
+          <div className="flex gap-1.5" aria-hidden>
+            <i className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+            <i className="h-3 w-3 rounded-full bg-[#febc2e]" />
+            <i className="h-3 w-3 rounded-full bg-[#28c840]" />
+          </div>
+          <span className="flex-1 text-center font-mono text-[10px] font-semibold tracking-[.16em] text-texto-3">
+            {tijolo ? "EDITAR TIJOLO" : "NOVO TIJOLO"}
+          </span>
+          <button type="button" onClick={onFechar} aria-label="Fechar" className="grid h-7 w-7 place-items-center rounded-md text-texto-3 transition hover:bg-white/[.08] hover:text-texto"><X size={16} /></button>
+        </div>
+
+        <form
+          onSubmit={(evento) => { evento.preventDefault(); salvar(); }}
+          className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6"
+        >
+          <div className="space-y-4">
+            <CampoM label="Nome">
+              <input autoFocus value={n} onChange={(e) => setN(e.target.value)} placeholder="Ex.: Easy Sales" className="campo-edicao" />
+            </CampoM>
+
+            <div className="grid grid-cols-2 gap-3">
+              <CampoM label="Natureza">
+                <select value={t} onChange={(e) => setT(e.target.value as Natureza)} className="campo-edicao">
+                  {NATUREZAS.map((nat) => (
+                    <option key={nat} value={nat}>{NAT[nat]}</option>
+                  ))}
+                </select>
+              </CampoM>
+              <CampoM label="Fase (setor da roda)">
+                <select value={faseKey} onChange={(e) => setFaseKey(e.target.value)} className="campo-edicao">
+                  {fases.map((f) => (
+                    <option key={f.key} value={f.key}>{f.name}</option>
+                  ))}
+                </select>
+              </CampoM>
+            </div>
+
+            <CampoM label="Pilar de origem" ajuda="De qual dos 4 pilares da Obra este tijolo saiu. 'Extras' é item de plataforma, sem passo correspondente.">
+              <select value={p} onChange={(e) => setP(Number(e.target.value) as Pilar)} className="campo-edicao">
+                {PILARES_ORDEM.map((pl) => (
+                  <option key={pl} value={pl}>{PILARES[pl].n}</option>
+                ))}
+              </select>
+            </CampoM>
+
+            <CampoM label="Link externo" opcional ajuda="Só use quando o tijolo NÃO tem andar correspondente na Obra — senão o link da Obra continua valendo.">
+              <span className="relative block">
+                <Link2 size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-texto-3" />
+                <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className="campo-edicao pl-9" />
+              </span>
+            </CampoM>
+
+            <CampoM label="Nota" opcional ajuda="Substitui a natureza como subtítulo do cartão, quando existe.">
+              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: o gate que toda página atravessa" className="campo-edicao" />
+            </CampoM>
+
+            <label className="flex items-center gap-2 text-[12.5px] text-texto-2">
+              <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} className="h-4 w-4 rounded border-white/20 bg-black/20" />
+              Fecha o ciclo (mostra o selo &quot;Fecha o ciclo&quot;)
+            </label>
+          </div>
+
+          <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[.09] pt-4">
+            {tijolo ? confirmandoExclusao ? (
+              <div className="flex items-center gap-1.5">
+                <span className="hidden text-[10px] text-red-200 sm:inline">Excluir este tijolo?</span>
+                <button type="button" onClick={() => setConfirmandoExclusao(false)} disabled={salvando} className="rounded-lg px-2 py-2 text-[11px] text-texto-2 hover:bg-white/[.07]">Não</button>
+                <button type="button" onClick={excluir} disabled={salvando} className="rounded-lg bg-red-400/[.16] px-2.5 py-2 text-[11px] font-medium text-red-200 hover:bg-red-400/[.24]">Sim, excluir</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmandoExclusao(true)} disabled={salvando} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-medium text-red-300 transition hover:bg-red-400/[.1] disabled:opacity-50"><Trash2 size={14} /> Excluir</button>
+            ) : <span />}
+            <div className="flex gap-2">
+              <button type="button" onClick={onFechar} disabled={salvando} className="rounded-lg px-3 py-2 text-[11px] font-medium text-texto-2 hover:bg-white/[.07]">Cancelar</button>
+              <button type="submit" disabled={salvando || !n.trim() || !urlValida} className="rounded-lg bg-azul px-3.5 py-2 font-mono text-[10px] font-bold tracking-[.1em] text-[#04070d] shadow-[0_8px_24px_-12px_#2b8cff] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">{salvando ? "SALVANDO…" : tijolo ? "SALVAR ALTERAÇÕES" : "ADICIONAR TIJOLO"}</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function CampoM({ label, opcional, ajuda, children }: { label: string; opcional?: boolean; ajuda?: string; children: React.ReactNode }) {
+  return (
+    <div className="block">
+      <span className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-texto-2">{label}{opcional && <i className="font-normal text-texto-3">opcional</i>}</span>
+      {children}
+      {ajuda && <span className="mt-1.5 block text-[10px] leading-snug text-texto-3">{ajuda}</span>}
     </div>
   );
 }

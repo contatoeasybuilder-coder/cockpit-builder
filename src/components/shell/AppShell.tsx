@@ -20,7 +20,9 @@ import type {
   Pagina,
   Pasta,
   Passo,
+  PilarExtra,
 } from "@/lib/model";
+import type { Fase } from "@/lib/flywheel";
 
 // ---------------------------------------------------------------------------
 // A casca
@@ -44,6 +46,10 @@ type Props = {
   /** Vazio fora da Obra — é a única página que desenha entregável. */
   oitentaVinte: Oitenta;
   passos: Passo[];
+  /** Vazio fora da Obra, pelo mesmo motivo de `passos`. */
+  pilaresExtras: PilarExtra[];
+  /** Vazio fora do Motor — é a única página que desenha os tijolos. */
+  fases: Fase[];
   /** As abas e itens de cada nó, por id de nó. */
   gavetas: GavetasDaPagina;
 };
@@ -65,6 +71,8 @@ function Miolo({
   arestas,
   oitentaVinte,
   passos,
+  pilaresExtras,
+  fases,
   gavetas,
 }: Props) {
   // `?v=` e `?andar=` vinham resolvidos do servidor até 2026-08-03. Agora são
@@ -282,6 +290,8 @@ function Miolo({
           onItem={setItemSel}
           oitentaVinte={oitentaVinte}
           passos={passos}
+          pilaresExtras={pilaresExtras}
+          fases={fases}
           gavetas={gavetas}
           andarInicial={andarInicial}
           faseInicial={faseInicial}

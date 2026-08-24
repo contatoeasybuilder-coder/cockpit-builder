@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { PHASES } from "@/lib/flywheel";
+import { FASES_META } from "@/lib/flywheel";
 import { ID_MOTOR } from "@/lib/passos";
 import type { PropsAnimacao } from "../animacoes";
 
@@ -62,7 +62,7 @@ function arco(r: number, a0: number, a1: number) {
   return `M${fmt(p0)}A${r} ${r} 0 ${g} ${a1 > a0 ? 1 : 0} ${fmt(p1)}`;
 }
 
-const PASSO = 360 / PHASES.length;
+const PASSO = 360 / FASES_META.length;
 
 const MQ_REDUZ = "(prefers-reduced-motion: reduce)";
 
@@ -117,7 +117,7 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
         `translate(${(x - x0).toFixed(2)},${(y - y0).toFixed(2)})`,
       );
 
-      const setor = Math.floor(theta / PASSO) % PHASES.length;
+      const setor = Math.floor(theta / PASSO) % FASES_META.length;
       if (setor !== setorAnterior) {
         setorAnterior = setor;
         setPulsando(setor);
@@ -128,8 +128,7 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
     return () => cancelAnimationFrame(raf);
   }, [movimento]);
 
-  const total = PHASES.reduce((s, p) => s + p.bricks.length, 0);
-  const abrir = (fase: (typeof PHASES)[number]) =>
+  const abrir = (fase: (typeof FASES_META)[number]) =>
     router.push(`/p/${ID_MOTOR}?fase=${fase.key}`);
 
   return (
@@ -173,7 +172,7 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
-              {PHASES.map((p, i) => (
+              {FASES_META.map((p, i) => (
                 <linearGradient
                   key={p.key}
                   id={`fw-grad${i}`}
@@ -186,7 +185,7 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
                   <stop offset="1" stopColor={`var(${p.varc})`} stopOpacity=".12" />
                 </linearGradient>
               ))}
-              {PHASES.map((p, i) => {
+              {FASES_META.map((p, i) => {
                 const a0 = i * PASSO;
                 const a1 = a0 + PASSO;
                 const meio = (a0 + a1) / 2;
@@ -223,12 +222,11 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
               />
             </g>
 
-            {PHASES.map((p, i) => {
+            {FASES_META.map((p, i) => {
               const a0 = i * PASSO + GAP / 2;
               const a1 = (i + 1) * PASSO - GAP / 2;
               const meio = (a0 + a1) / 2;
               const [ix, iy] = polar(R_IN + 20, meio);
-              const [cx2, cy2] = polar(R_OUT - 20, meio);
               const nome = p.name.length > 12 ? 14 : p.name.length > 8 ? 17 : 21;
               return (
                 <g
@@ -275,15 +273,6 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
                     fill={`var(${p.varc})`}
                   >
                     {"0" + (i + 1)}
-                  </text>
-                  <text
-                    className="scount"
-                    x={cx2}
-                    y={cy2 + 4}
-                    textAnchor="middle"
-                    fontSize="12"
-                  >
-                    {p.bricks.length}▪
                   </text>
                 </g>
               );
@@ -335,7 +324,7 @@ export default function Flywheel({ largura, altura }: PropsAnimacao) {
               <b>o sistema constrói.</b>
             </div>
             <div className="hub-sub">
-              {PHASES.length} fases · {total} encaixes · 1 volante
+              {FASES_META.length} fases · 1 volante
             </div>
           </div>
           <div className="loopTag" title="A entrega vira o próximo lead">

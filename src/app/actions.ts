@@ -28,22 +28,33 @@ function atualizarArvore() {
 // ---------------------------------------------------------------------------
 // Auditoria A1 — path traversal em id de página/pasta
 // ---------------------------------------------------------------------------
-// `novoId()` (lib/ids.ts) só produz `<prefixo>-<base36>`. Todo id de página ou
-// pasta que chega aqui vem cru do cliente — nada garante que bate esse formato
-// antes desta checagem. Rejeitar aqui, ANTES de qualquer chamada a `db.*`, é a
-// primeira porta; `caminho()` (lib/dados.ts) é a segunda, pra quando um
-// chamador futuro esquecer de passar por esta.
+// Todo id de página ou pasta que chega aqui vem cru do cliente — nada garante
+// o formato antes desta checagem. Rejeitar aqui, ANTES de qualquer chamada a
+// `db.*`, é a primeira porta; `caminho()` (lib/dados.ts) é a segunda, pra
+// quando um chamador futuro esquecer de passar por esta.
+//
+// O QUE ELA VALIDA É SLUG, NÃO PREFIXO. Foi `/^pag-.../` e `/^pasta-.../` até
+// 19/08/2026, casado com o que `novoId()` (lib/ids.ts) produz. O problema é
+// que metade da árvore não nasceu do `novoId()`: `obra`, `motor`, `metodo`,
+// `onboarding`, `revisao-obra` e as pastas `obra-10k`, `setup-6d`, `revisao`
+// são ids escritos à mão. Nessas páginas TODA action morria no primeiro `if`
+// — renomear pelo topo estourava "Id de página inválido: obra", e junto iam
+// duplicar, excluir e os checkpoints.
+//
+// O que abre o buraco de traversal é `/`, `\` e `..` — não a ausência de um
+// prefixo. Barrar ponto e barra barra o ataque e deixa passar o id legítimo,
+// que é o que esta regra precisa fazer. O teto de 64 evita nome de arquivo
+// absurdo; o primeiro caractere ser alfanumérico impede id começando em `-`.
 // ---------------------------------------------------------------------------
 
-const ID_PAGINA = /^pag-[a-z0-9]+$/;
-const ID_PASTA = /^pasta-[a-z0-9]+$/;
+const ID_SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 function validarIdPagina(id: string) {
-  if (!ID_PAGINA.test(id)) throw new Error(`Id de página inválido: ${id}`);
+  if (!ID_SLUG.test(id)) throw new Error(`Id de página inválido: ${id}`);
 }
 
 function validarIdPasta(id: string) {
-  if (!ID_PASTA.test(id)) throw new Error(`Id de pasta inválido: ${id}`);
+  if (!ID_SLUG.test(id)) throw new Error(`Id de pasta inválido: ${id}`);
 }
 
 export async function criarPaginaAction(pastaId: string) {
@@ -450,6 +461,65 @@ export async function salvarEntregavelAction(
 
 export async function excluirEntregavelAction(passoId: string, vaga: ChaveVaga) {
   await db.excluirEntregavel(passoId, vaga);
+  atualizarArvore();
+}
+
+// --- pilares extras: links que saem da Obra sem virar prédio ---------------
+
+export async function criarPilarExtraAction() {
+  await db.criarPilarExtra();
+  atualizarArvore();
+}
+
+/** Mesmo filtro de URL do entregável (auditoria A3): sem http(s), não grava. */
+export async function salvarPilarExtraAction(id: string, label: string, url: string) {
+  const limpo = label.trim();
+  const segura = urlSegura(url);
+  if (!limpo || !segura) return;
+  await db.salvarPilarExtra(id, { label: limpo, url: segura });
+  atualizarArvore();
+}
+
+export async function excluirPilarExtraAction(id: string) {
+  await db.excluirPilarExtra(id);
+  atualizarArvore();
+}
+
+// --- os tijolos do Motor -----------------------------------------------------
+
+export async function criarTijoloAction(
+  faseKey: string,
+  patch: Parameters<typeof db.criarTijolo>[1],
+) {
+  const nome = patch.n.trim();
+  if (!nome) return;
+  await db.criarTijolo(faseKey, {
+    ...patch,
+    n: nome,
+    note: patch.note?.trim() || undefined,
+    url: urlSegura(patch.url),
+  });
+  atualizarArvore();
+}
+
+export async function salvarTijoloAction(
+  id: string,
+  faseKey: string,
+  patch: Parameters<typeof db.salvarTijolo>[2],
+) {
+  const nome = patch.n.trim();
+  if (!nome) return;
+  await db.salvarTijolo(id, faseKey, {
+    ...patch,
+    n: nome,
+    note: patch.note?.trim() || undefined,
+    url: urlSegura(patch.url),
+  });
+  atualizarArvore();
+}
+
+export async function excluirTijoloAction(id: string) {
+  await db.excluirTijolo(id);
   atualizarArvore();
 }
 

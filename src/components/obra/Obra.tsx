@@ -12,10 +12,17 @@ import {
 } from "react";
 import clsx from "clsx";
 import { ArrowUpRight, Check, CirclePlus, HelpCircle, Link2, PenLine, Plus, Trash2, X, type LucideIcon } from "lucide-react";
-import { alternarOitentaVinteAction, excluirEntregavelAction, salvarEntregavelAction } from "@/app/actions";
+import {
+  alternarOitentaVinteAction,
+  criarPilarExtraAction,
+  excluirEntregavelAction,
+  excluirPilarExtraAction,
+  salvarEntregavelAction,
+  salvarPilarExtraAction,
+} from "@/app/actions";
 import { PODE_EDITAR } from "@/lib/modo";
 import { PASSOS, passosDoPilar } from "@/lib/passos";
-import { TETO_8020, type ChaveVaga, type LinkExtra, type Oitenta, type Passo, type Vaga } from "@/lib/model";
+import { TETO_8020, type ChaveVaga, type LinkExtra, type Oitenta, type Passo, type PilarExtra, type Vaga } from "@/lib/model";
 import { PREDIOS, ORDEM } from "./pilares";
 import { criarObra, type EstadoObra } from "./motor";
 import { ENTREGAVEIS } from "./entregaveis";
@@ -72,10 +79,13 @@ function alternarFeito(id: string) {
 export default function Obra({
   passos,
   oitentaVinte,
+  pilaresExtras,
   andarInicial,
 }: {
   passos: Passo[];
   oitentaVinte: Oitenta;
+  /** Botões de link puro na barra — sem prédio, sem andar. Ver `PilarExtra`. */
+  pilaresExtras: PilarExtra[];
   /**
    * Andar que a Obra já abre selecionado, vindo de `?andar=<id>` na URL.
    *
@@ -108,6 +118,7 @@ export default function Obra({
      clicar no prédio leva a câmera e abre o CHECKLIST; só o checklist abre os nós. */
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState(false);
+  const [gerenciandoLinks, setGerenciandoLinks] = useState(false);
 
   /* Aplica o `?andar=` assim que ele chega — que pode ser só no render
      seguinte ao primeiro, já que `andarInicial` nasce `undefined` na
@@ -189,10 +200,14 @@ export default function Obra({
   const onPredio = useCallback((n: 1 | 2 | 3 | 4, passoId?: string) => {
     setFoco(n);
     setSel(passoId ?? null);
-    /* clicar num ANDAR com o painel aberto tem que TROCAR o andar do painel.
-       Zerar sempre fazia o painel fechar no clique — parecia que não atualizava.
-       Clicar no prédio (sem andar) continua fechando. */
-    setAberto((ab) => (passoId ? ab : false));
+    /* Andar clicado ABRE, sempre; prédio clicado FECHA, sempre.
+       Foi `(ab) => (passoId ? ab : false)` até 20/08/2026 — preservar o estado
+       anterior consertava o "troquei de andar e o painel fechou", mas criava
+       coisa pior: com o painel fechado, clicar na LAJE não abria nada. O mesmo
+       andar respondia de dois jeitos conforme onde se clicava, porque a
+       etiqueta do checklist entra por `onPasso` (que sempre abriu) e a laje
+       entra por aqui. `!!passoId` cobre os dois casos sem o malabarismo. */
+    setAberto(!!passoId);
   }, []);
 
   useEffect(() => {
@@ -315,11 +330,11 @@ export default function Obra({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (abertura) return;                  // com a abertura na tela, o teclado é dela
-      /* com o Editor de Entregáveis aberto, o teclado é DELE — sem isto, ↑/↓
-         trocavam "sel" (o andar) por baixo do formulário sem ele remontar
-         (foco num <button> do próprio modal escapa do filtro de tag abaixo),
-         e o texto digitado ia salvo no andar errado (bug B1). */
-      if (editando) return;
+      /* com o Editor de Entregáveis ou o de Links Externos aberto, o teclado é
+         DELE — sem isto, ↑/↓ trocavam "sel" (o andar) por baixo do formulário
+         sem ele remontar (foco num <button> do próprio modal escapa do filtro
+         de tag abaixo), e o texto digitado ia salvo no andar errado (bug B1). */
+      if (editando || gerenciandoLinks) return;
       const alvo = e.target as HTMLElement | null;
       if (alvo && /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName)) return;
 
@@ -363,7 +378,7 @@ export default function Obra({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [aberto, abertura, editando, foco, feitos, passos]);
+  }, [aberto, abertura, editando, gerenciandoLinks, foco, feitos, passos]);
 
   const marcar = (id: string) => alternarFeito(id);
 
@@ -402,7 +417,9 @@ export default function Obra({
         <BarraPilares
           foco={foco}
           feitos={feitos}
+          pilaresExtras={pilaresExtras}
           onIr={(n) => { setFoco(n); setSel(null); setAberto(false); }}
+          onGerenciarLinks={() => setGerenciandoLinks(true)}
         />
 
         {/* Checklist do pilar — apoio, não protagonista. Em retrato deixa de
@@ -516,6 +533,16 @@ export default function Obra({
         />
       )}
 
+      {/* Os pilares extras (link puro, sem prédio) são geridos aqui, não por
+          andar: eles não pertencem a nenhum passo, então não fazem sentido
+          dentro do Editor de Entregáveis, que é sempre sobre UM andar. */}
+      {PODE_EDITAR && gerenciandoLinks && (
+        <ModalLinksExternos
+          pilaresExtras={pilaresExtras}
+          onFechar={() => setGerenciandoLinks(false)}
+        />
+      )}
+
       {/* A regra do jogo saiu do canto da tela e virou abertura. Este `?` é o
           caminho de volta — o único resto permanente dela, e por isso ele não
           some em retrato: muda de canto. Embaixo à esquerda é onde a folha do
@@ -591,11 +618,13 @@ function Tecla({ children }: { children: React.ReactNode }) {
  * (AppShell), porque ele comanda canvas e aqui a câmera é esta.
  */
 function BarraPilares({
-  foco, feitos, onIr,
+  foco, feitos, pilaresExtras, onIr, onGerenciarLinks,
 }: {
   foco: 0 | 1 | 2 | 3 | 4;
   feitos: Record<string, boolean>;
+  pilaresExtras: PilarExtra[];
   onIr: (n: 0 | 1 | 2 | 3 | 4) => void;
+  onGerenciarLinks: () => void;
 }) {
   const alvos = [
     { n: 0 as const, label: "A obra", cor: "#9aa7be" },
@@ -667,6 +696,38 @@ function BarraPilares({
           </button>
         );
       })}
+
+      {/* Pilares extras — botão que NÃO troca de câmera: é `<a>`, não
+          `onIr`. A obra fecha na mão de quem clicou aqui só quando o link
+          volta, então nem faz sentido fingir seleção (`on`) num prédio que
+          não existe. Divisor separa "aqui dentro" de "sai da Obra". */}
+      {pilaresExtras.length > 0 && (
+        <i aria-hidden className="mx-1 h-5 w-px flex-none bg-fio-2" />
+      )}
+      {pilaresExtras.map((p) => (
+        <a
+          key={p.id}
+          href={p.url}
+          target="_blank"
+          rel="noopener"
+          className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[12.5px] font-semibold text-texto-2 hover:bg-white/[.06] hover:text-white lg:h-10 lg:gap-2 lg:px-3.5"
+        >
+          <i className="h-1.5 w-1.5 flex-none rounded-full bg-[#9aa7be]" />
+          {p.label}
+          <ArrowUpRight size={13} className="text-texto-3" />
+        </a>
+      ))}
+      {PODE_EDITAR && (
+        <button
+          type="button"
+          onClick={onGerenciarLinks}
+          title="Gerenciar links externos"
+          aria-label="Gerenciar links externos"
+          className="grid h-11 w-11 flex-none place-items-center rounded-[10px] text-texto-3 hover:bg-white/[.06] hover:text-white lg:h-10 lg:w-10"
+        >
+          <PenLine size={15} />
+        </button>
+      )}
     </div>
     </>
   );
@@ -1264,6 +1325,149 @@ function Campo({ label, opcional, ajuda, children }: { label: string; opcional?:
       <span className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-texto-2">{label}{opcional && <i className="font-normal text-texto-3">opcional</i>}</span>
       {children}
       {ajuda && <span className="mt-1.5 block text-[10px] leading-snug text-texto-3">{ajuda}</span>}
+    </div>
+  );
+}
+
+/**
+ * Os pilares extras — botões de link puro na barra, sem prédio. Cada linha é
+ * um destino inteiro, então o editor é uma lista, não um formulário de UM
+ * item como `ModalEditorEntregaveis`: não há "o passo selecionado" aqui, os
+ * links não pertencem a andar nenhum.
+ */
+function ModalLinksExternos({
+  pilaresExtras,
+  onFechar,
+}: {
+  pilaresExtras: PilarExtra[];
+  onFechar: () => void;
+}) {
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(dialogRef);
+  const [criando, iniciarCriacao] = useTransition();
+
+  // Esc fecha só ESTE modal — mesmo motivo de `ModalEditorEntregaveis` (D1).
+  useEffect(() => {
+    const onKey = (evento: KeyboardEvent) => {
+      if (evento.key !== "Escape") return;
+      evento.stopPropagation();
+      onFechar();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onFechar]);
+
+  return (
+    <div className="absolute inset-0 z-50 grid place-items-center bg-[#070a11]/70 p-3 backdrop-blur-md sm:p-6" onMouseDown={onFechar}>
+      <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Links externos da Obra"
+        onMouseDown={(evento) => evento.stopPropagation()}
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[560px] flex-col overflow-hidden rounded-[20px] border border-white/[.14] bg-[#1d212b] shadow-[0_32px_120px_-24px_#000] sm:max-h-[min(640px,calc(100dvh-3rem))]"
+      >
+        <div className="flex h-11 flex-none items-center border-b border-white/[.09] bg-white/[.025] px-4">
+          <div className="flex gap-1.5" aria-hidden>
+            <i className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+            <i className="h-3 w-3 rounded-full bg-[#febc2e]" />
+            <i className="h-3 w-3 rounded-full bg-[#28c840]" />
+          </div>
+          <span className="flex-1 text-center font-mono text-[10px] font-semibold tracking-[.16em] text-texto-3">LINKS EXTERNOS DA OBRA</span>
+          <button type="button" onClick={onFechar} aria-label="Fechar" className="grid h-7 w-7 place-items-center rounded-md text-texto-3 transition hover:bg-white/[.08] hover:text-texto"><X size={16} /></button>
+        </div>
+
+        <header className="flex-none border-b border-white/[.09] px-5 py-5 sm:px-6">
+          <h2 className="text-[18px] font-semibold tracking-[-.02em] text-texto">Pilares sem prédio</h2>
+          <p className="mt-1 text-[12px] leading-relaxed text-texto-3">
+            Cada linha vira um botão na barra de cima, ao lado dos 4 pilares. Não abre andar — leva direto pro link, numa aba nova.
+          </p>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+          <div className="flex flex-col gap-3">
+            {pilaresExtras.map((p) => (
+              <LinhaLinkExtra key={p.id} pilarExtra={p} />
+            ))}
+            {pilaresExtras.length === 0 && (
+              <p className="rounded-xl border border-dashed border-white/[.13] px-4 py-6 text-center text-[12.5px] text-texto-3">
+                Nenhum link ainda.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={criando}
+            onClick={() => iniciarCriacao(async () => { await criarPilarExtraAction(); })}
+            className="mt-4 flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11.5px] font-medium text-texto-2 hover:bg-white/[.06] disabled:opacity-50"
+          >
+            <Plus size={14} /> {criando ? "Adicionando…" : "Adicionar link"}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Uma linha do editor. Estado local (label/url) seguido de um botão SALVAR
+ * que só aparece quando há mudança pendente — mesmo motivo de
+ * `FormularioEntregavel`: escrita explícita, não a cada tecla.
+ */
+function LinhaLinkExtra({ pilarExtra }: { pilarExtra: PilarExtra }) {
+  const [label, setLabel] = useState(pilarExtra.label);
+  const [url, setUrl] = useState(pilarExtra.url);
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [salvando, iniciar] = useTransition();
+
+  const sujo = label !== pilarExtra.label || url !== pilarExtra.url;
+  const urlValida = /^https?:\/\//i.test(url.trim());
+
+  const salvar = () => iniciar(async () => {
+    await salvarPilarExtraAction(pilarExtra.id, label, url);
+  });
+  const excluir = () => iniciar(async () => {
+    await excluirPilarExtraAction(pilarExtra.id);
+  });
+
+  return (
+    <div className="rounded-xl border border-white/[.09] bg-black/[.12] p-3">
+      <div className="flex items-center gap-1.5">
+        <input value={label} onChange={(evento) => setLabel(evento.target.value)} placeholder="Nome do link" className="campo-edicao flex-1" />
+        <button
+          type="button"
+          onClick={() => setConfirmandoExclusao(true)}
+          disabled={salvando}
+          aria-label="Excluir link"
+          title="Excluir link"
+          className="grid h-9 w-9 flex-none place-items-center rounded-lg text-texto-3 transition hover:bg-red-400/[.12] hover:text-red-300"
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
+      <span className="relative mt-2 block">
+        <Link2 size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-texto-3" />
+        <input value={url} onChange={(evento) => setUrl(evento.target.value)} placeholder="https://…" className="campo-edicao pl-8" />
+      </span>
+      {confirmandoExclusao ? (
+        <div className="mt-2 flex items-center justify-end gap-1.5">
+          <span className="text-[10px] text-red-200">Remover este link?</span>
+          <button type="button" onClick={() => setConfirmandoExclusao(false)} disabled={salvando} className="rounded-lg px-2 py-1.5 text-[11px] text-texto-2 hover:bg-white/[.07]">Não</button>
+          <button type="button" onClick={excluir} disabled={salvando} className="rounded-lg bg-red-400/[.16] px-2.5 py-1.5 text-[11px] font-medium text-red-200 hover:bg-red-400/[.24]">Sim, excluir</button>
+        </div>
+      ) : sujo && (
+        <div className="mt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={salvar}
+            disabled={salvando || !label.trim() || !urlValida}
+            title={!urlValida ? "O link precisa começar com http:// ou https://" : undefined}
+            className="rounded-lg bg-azul px-3 py-1.5 font-mono text-[10px] font-bold tracking-[.1em] text-[#04070d] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            {salvando ? "SALVANDO…" : "SALVAR"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
